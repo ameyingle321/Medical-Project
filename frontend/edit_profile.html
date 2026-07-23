@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Back Link -->
+            <a href="{{ url_for('dashboard') }}" class="hv-btn hv-btn-outline mb-4" style="padding:0.4rem 1rem;font-size:0.85rem;">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="hv-card">
+                <div class="card-body">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-person-gear"></i> Edit Medical Profile
+                    </h5>
+                    <p style="color:var(--hv-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+                        Keep your medical information accurate for better healthcare services.
+                    </p>
+
+                    <form method="POST" action="{{ url_for('edit_profile') }}" id="editProfileForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="hv-form-group">
+                            <label for="age"><i class="bi bi-calendar3 me-1"></i>Age</label>
+                            <input type="number" id="age" name="age" class="hv-input" placeholder="e.g. 28"
+                                   value="{{ profile.age if profile and profile.age else '' }}" min="1" max="150">
+                        </div>
+
+                        <div class="hv-form-group">
+                            <label for="gender"><i class="bi bi-gender-ambiguous me-1"></i>Gender</label>
+                            <select id="gender" name="gender" class="hv-input">
+                                <option value="" disabled {% if not profile or not profile.gender %}selected{% endif %}>Select Gender</option>
+                                <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if profile and profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="hv-form-group">
+                            <label for="blood_group"><i class="bi bi-droplet-fill me-1"></i>Blood Group</label>
+                            <select id="blood_group" name="blood_group" class="hv-input">
+                                <option value="" disabled {% if not profile or not profile.blood_group %}selected{% endif %}>Select Blood Group</option>
+                                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                                <option value="{{ bg }}" {% if profile and profile.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="hv-form-group">
+                            <label for="emergency_contact"><i class="bi bi-telephone-fill me-1"></i>Emergency Contact</label>
+                            <input type="text" id="emergency_contact" name="emergency_contact" class="hv-input"
+                                   placeholder="e.g. +91 9876543210"
+                                   value="{{ profile.emergency_contact if profile and profile.emergency_contact else '' }}">
+                        </div>
+
+                        <button type="submit" class="hv-btn hv-btn-primary mt-2" id="saveProfileBtn">
+                            <i class="bi bi-check-circle-fill"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

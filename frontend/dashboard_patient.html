@@ -1,0 +1,806 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Banner -->
+    <div class="hv-welcome">
+        <h2><i class="bi bi-hand-wave me-2" style="font-size:1.5rem;"></i>Hello, {{ current_user.full_name }}!</h2>
+        <p>Welcome to your personal health dashboard. Keep your medical profile up to date for better healthcare experiences.</p>
+    </div>
+
+    <!-- Checkup Alerts (Feature 3) -->
+    {% if checkup_alerts %}
+    <div class="row g-3 mb-4">
+        {% for alert in checkup_alerts %}
+        <div class="col-md-6">
+            <div class="hv-card" style="border-left: 4px solid {{ alert.color }};">
+                <div class="card-body py-3 px-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ alert.bg }};color:{{ alert.color }};font-size:1.2rem;flex-shrink:0;">
+                            <i class="bi {{ alert.icon }}"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;font-size:0.92rem;color:{{ alert.color }};">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ alert.title }}
+                            </div>
+                            <div style="font-weight:600;font-size:0.88rem;margin-top:0.15rem;">{{ alert.message }}</div>
+                            <div style="font-size:0.78rem;color:var(--hv-text-muted);margin-top:0.25rem;">{{ alert.detail }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="hv-card hv-stat">
+                <div class="hv-stat-icon teal"><i class="bi bi-heart-pulse-fill"></i></div>
+                <h3>{{ health_summary.total_reports }}</h3>
+                <p>Total Reports</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="{{ url_for('view_patient', patient_id=current_user.id) }}" class="text-decoration-none text-white">
+                <div class="hv-card hv-stat">
+                    <div class="hv-stat-icon blue"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+                    <h3>{{ doctor_notes_count }}</h3>
+                    <p>Doctor Notes</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="{{ url_for('health_vault') }}" class="text-decoration-none text-white">
+                <div class="hv-card hv-stat">
+                    <div class="hv-stat-icon pink"><i class="bi bi-archive-fill"></i></div>
+                    <h3>{{ record_count }}</h3>
+                    <p>Vault Records</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="{{ url_for('view_patient', patient_id=current_user.id) }}" class="text-decoration-none text-white">
+                <div class="hv-card hv-stat">
+                    <div class="hv-stat-icon amber"><i class="bi bi-flask"></i></div>
+                    <h3>{{ lab_reports_count }}</h3>
+                    <p>Lab Reports</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Health Summary Card (Feature 2) -->
+        <div class="col-lg-7">
+            <div class="hv-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="hv-section-title mb-0">
+                            <i class="bi bi-activity"></i> Health Summary
+                        </h5>
+                        <a href="{{ url_for('health_summary_page') }}" class="hv-btn hv-btn-outline" style="padding:0.35rem 0.8rem;font-size:0.78rem;">
+                            <i class="bi bi-arrow-up-right"></i> Full View
+                        </a>
+                    </div>
+
+                    <div class="hv-info-row">
+                        <span class="hv-info-label"><i class="bi bi-files me-1"></i>Total Reports</span>
+                        <span class="hv-info-value">{{ health_summary.total_reports }}</span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label"><i class="bi bi-capsule me-1"></i>Latest Prescription</span>
+                        <span class="hv-info-value {% if not health_summary.latest_prescription_date %}empty{% endif %}">
+                            {{ health_summary.latest_prescription_date.strftime('%b %d, %Y') if health_summary.latest_prescription_date else 'No prescriptions yet' }}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label"><i class="bi bi-flask me-1"></i>Latest Lab Test</span>
+                        <span class="hv-info-value {% if not health_summary.latest_lab_date %}empty{% endif %}">
+                            {% if health_summary.latest_lab_date %}
+                                {{ health_summary.latest_lab_type }} — {{ health_summary.latest_lab_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                                No lab tests yet
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label"><i class="bi bi-prescription me-1"></i>Medications</span>
+                        <span class="hv-info-value {% if not health_summary.current_medications %}empty{% endif %}" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ health_summary.current_medications or '' }}">
+                            {{ health_summary.current_medications[:80] if health_summary.current_medications else 'None recorded' }}{{ '...' if health_summary.current_medications and health_summary.current_medications|length > 80 else '' }}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label"><i class="bi bi-person-badge me-1"></i>Last Doctor Visit</span>
+                        <span class="hv-info-value {% if not health_summary.last_visit_date %}empty{% endif %}">
+                            {% if health_summary.last_visit_date %}
+                                Dr. {{ health_summary.last_visit_doctor }} — {{ health_summary.last_visit_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                                No visits yet
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-5">
+            <div class="hv-card">
+                <div class="card-body">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-lightning-charge-fill"></i> Quick Actions
+                    </h5>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('health_timeline') }}" class="hv-btn hv-btn-primary mb-1" style="justify-content:flex-start;">
+                            <i class="bi bi-clock-history"></i> Smart Health Timeline
+                        </a>
+                        <a href="{{ url_for('health_summary_page') }}" class="hv-btn hv-btn-outline" style="justify-content:flex-start;">
+                            <i class="bi bi-activity"></i> Health Summary & QR Card
+                        </a>
+                        <a href="{{ url_for('view_patient', patient_id=current_user.id) }}" class="hv-btn hv-btn-outline" style="justify-content:flex-start;">
+                            <i class="bi bi-file-earmark-medical"></i> View Full Medical File
+                            <span class="badge bg-white bg-opacity-10 ms-auto" style="font-size:0.65rem;">{{ doctor_notes_count }} notes · {{ lab_reports_count }} reports</span>
+                        </a>
+                        <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline" style="justify-content:flex-start;">
+                            <i class="bi bi-archive-fill"></i> Access Health Vault
+                            <span class="badge bg-white bg-opacity-10 ms-auto" style="font-size:0.65rem;">{{ record_count }} records</span>
+                        </a>
+                        <a href="{{ url_for('edit_profile') }}" class="hv-btn hv-btn-outline" style="justify-content:flex-start;">
+                            <i class="bi bi-pencil-square"></i> Update Medical Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments and Reminders Row -->
+    <div class="row g-4 mt-4">
+        <!-- Doctor Appointment Scheduler Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h5 class="hv-section-title mb-0">
+                            <i class="bi bi-calendar-event-fill text-primary"></i> Upcoming Appointments
+                        </h5>
+                        <button type="button" class="hv-btn hv-btn-primary py-1 px-3" style="font-size: 0.8rem; width: auto;" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                            <i class="bi bi-calendar-plus-fill"></i> Book Appointment
+                        </button>
+                    </div>
+
+                    {% if upcoming_appointments %}
+                        <div class="table-responsive flex-grow-1" style="max-height: 320px; overflow-y: auto;">
+                            <table class="hv-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Date & Time</th>
+                                        <th>Reason</th>
+                                        <th style="text-align:right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appt in upcoming_appointments %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="hv-avatar" style="width:32px;height:32px;font-size:0.8rem;background:var(--hv-surface-2);">
+                                                    {{ appt.doctor.full_name[0] | upper }}
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight:600;">Dr. {{ appt.doctor.full_name }}</div>
+                                                    <div class="small text-muted" style="font-size: 0.72rem;">{{ appt.doctor.specialization }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight:600; font-size: 0.85rem;">{{ appt.appointment_date.strftime('%b %d, %Y') }}</div>
+                                            <div class="small text-muted" style="font-size: 0.75rem;"><i class="bi bi-clock me-1"></i>{{ appt.appointment_date.strftime('%I:%M %p') }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="text-truncate d-inline-block" style="max-width: 120px;" title="{{ appt.reason }}">
+                                                {{ appt.reason }}
+                                            </span>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <div class="d-inline-flex gap-1">
+                                                <button type="button" class="hv-btn hv-btn-outline hv-btn-sm" style="padding:0.35rem 0.65rem;" data-bs-toggle="modal" data-bs-target="#editAppointmentModal{{ appt.id }}">
+                                                    <i class="bi bi-pencil-fill"></i> Edit
+                                                </button>
+                                                <form action="{{ url_for('cancel_appointment', app_id=appt.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm" style="padding:0.35rem 0.65rem;">
+                                                        <i class="bi bi-calendar-x"></i> Cancel
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Edit Appointment Modal -->
+                                    <div class="modal fade" id="editAppointmentModal{{ appt.id }}" tabindex="-1" aria-labelledby="editAppointmentModalLabel{{ appt.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content text-white">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="editAppointmentModalLabel{{ appt.id }}">
+                                                        <i class="bi bi-pencil-square text-primary me-2"></i>Edit Doctor Appointment
+                                                    </h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ url_for('edit_appointment', app_id=appt.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <div class="modal-body text-start">
+                                                        <div class="mb-3">
+                                                            <label for="edit_doctor_id{{ appt.id }}" class="form-label small fw-bold">Select Doctor</label>
+                                                            <select name="doctor_id" id="edit_doctor_id{{ appt.id }}" class="hv-input w-100" required>
+                                                                {% for doc in doctors %}
+                                                                    <option value="{{ doc.id }}" {% if appt.doctor_id == doc.id %}selected{% endif %}>Dr. {{ doc.full_name }} ({{ doc.specialization }})</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                        <div class="row g-2 mb-3">
+                                                            <div class="col-md-6">
+                                                                    <label for="edit_appt_date{{ appt.id }}" class="form-label small fw-bold">Appointment Date</label>
+                                                                    <input type="date" name="appointment_date" id="edit_appt_date{{ appt.id }}" class="hv-input w-100" value="{{ appt.appointment_date.strftime('%Y-%m-%d') }}" required>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                    <label for="edit_appt_time{{ appt.id }}" class="form-label small fw-bold">Appointment Time</label>
+                                                                    <input type="time" name="appointment_time" id="edit_appt_time{{ appt.id }}" class="hv-input w-100" value="{{ appt.appointment_date.strftime('%H:%M') }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="edit_appt_reason{{ appt.id }}" class="form-label small fw-bold">Reason for Visit</label>
+                                                            <textarea name="reason" id="edit_appt_reason{{ appt.id }}" class="hv-input w-100" rows="3" required>{{ appt.reason }}</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                                                            <i class="bi bi-check-circle-fill"></i> Save Changes
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 flex-grow-1 d-flex flex-column align-items-center justify-content-center" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-calendar-x" style="font-size:2.5rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0" style="font-size:0.85rem;">No upcoming appointments scheduled.</p>
+                            <a href="{{ url_for('book_appointment') }}" class="hv-btn hv-btn-primary mt-3" style="font-size:0.85rem;padding:0.45rem 1rem;">
+                                <i class="bi bi-plus-circle"></i> Book appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Test Reminder System Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h5 class="hv-section-title mb-0">
+                            <i class="bi bi-droplet-fill text-danger"></i> Blood Test Reminders
+                        </h5>
+                        <button type="button" class="hv-btn hv-btn-outline py-1 px-3" style="font-size: 0.8rem; width: auto;" data-bs-toggle="modal" data-bs-target="#scheduleReminderModal">
+                            <i class="bi bi-clock-fill"></i> Schedule Reminder
+                        </button>
+                    </div>
+
+                    {% set overdue_tests = blood_test_reminders | selectattr("status", "equalto", "Overdue") | list %}
+                    {% set due_soon_tests = blood_test_reminders | selectattr("status", "equalto", "Due Soon") | list %}
+                    {% set upcoming_tests = blood_test_reminders | selectattr("status", "equalto", "Upcoming") | list %}
+
+                    {% if blood_test_reminders %}
+                        <div class="flex-grow-1" style="max-height: 350px; overflow-y: auto; padding-right: 5px;">
+                            
+                            <!-- Overdue Section -->
+                            {% if overdue_tests %}
+                                <div class="mb-3">
+                                    <div class="text-danger fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-exclamation-octagon-fill me-1"></i>Overdue Tests ({{ overdue_tests|length }})
+                                    </div>
+                                    {% for rem in overdue_tests %}
+                                        <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-danger border-opacity-10" style="background: rgba(220, 53, 69, 0.03);">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(220, 53, 69, 0.1);color:#dc3545;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight:600; font-size: 0.88rem;">{{ rem.test_name }}</div>
+                                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-calendar3 me-1"></i>Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <form action="{{ url_for('complete_reminder', rem_id=rem.id) }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-primary p-1.5 px-2" style="font-size:0.75rem; width: auto; background: var(--hv-primary);" title="Mark as Completed" aria-label="Mark as Completed">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="hv-btn hv-btn-outline p-1.5 px-2" style="font-size:0.75rem; width: auto;" data-bs-toggle="modal" data-bs-target="#editReminderModal{{ rem.id }}" title="Edit Reminder" aria-label="Edit Reminder">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                                <form action="{{ url_for('delete_reminder', rem_id=rem.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this reminder?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-danger p-1.5 px-2" style="font-size:0.75rem; width: auto;" title="Delete Reminder" aria-label="Delete Reminder">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <!-- Edit Reminder Modal -->
+                                        <div class="modal fade" id="editReminderModal{{ rem.id }}" tabindex="-1" aria-labelledby="editReminderModalLabel{{ rem.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content text-white">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="editReminderModalLabel{{ rem.id }}">
+                                                            <i class="bi bi-pencil-square text-primary me-2"></i>Edit Blood Test Reminder
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form action="{{ url_for('edit_reminder', rem_id=rem.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <div class="modal-body text-start">
+                                                            <div class="mb-3">
+                                                                <label for="edit_test_name{{ rem.id }}" class="form-label small fw-bold">Blood Test Name</label>
+                                                                <input type="text" name="test_name" id="edit_test_name{{ rem.id }}" class="hv-input w-100" value="{{ rem.test_name }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label for="edit_scheduled_date{{ rem.id }}" class="form-label small fw-bold">Next Test Date</label>
+                                                                <input type="date" name="scheduled_date" id="edit_scheduled_date{{ rem.id }}" class="hv-input w-100" value="{{ rem.scheduled_date.strftime('%Y-%m-%d') }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                                                                <i class="bi bi-check-circle-fill"></i> Save Changes
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Due Soon Section -->
+                            {% if due_soon_tests %}
+                                <div class="mb-3">
+                                    <div class="text-warning fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Due Soon Tests ({{ due_soon_tests|length }})
+                                    </div>
+                                    {% for rem in due_soon_tests %}
+                                        <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-warning border-opacity-10" style="background: rgba(255, 193, 7, 0.03);">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255, 193, 7, 0.1);color:#ffc107;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight:600; font-size: 0.88rem;">{{ rem.test_name }}</div>
+                                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-calendar3 me-1"></i>Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <form action="{{ url_for('complete_reminder', rem_id=rem.id) }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-primary p-1.5 px-2" style="font-size:0.75rem; width: auto; background: var(--hv-primary);" title="Mark as Completed" aria-label="Mark as Completed">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="hv-btn hv-btn-outline p-1.5 px-2" style="font-size:0.75rem; width: auto;" data-bs-toggle="modal" data-bs-target="#editReminderModal{{ rem.id }}" title="Edit Reminder" aria-label="Edit Reminder">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                                <form action="{{ url_for('delete_reminder', rem_id=rem.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this reminder?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-danger p-1.5 px-2" style="font-size:0.75rem; width: auto;" title="Delete Reminder" aria-label="Delete Reminder">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <!-- Edit Reminder Modal -->
+                                        <div class="modal fade" id="editReminderModal{{ rem.id }}" tabindex="-1" aria-labelledby="editReminderModalLabel{{ rem.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content text-white">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="editReminderModalLabel{{ rem.id }}">
+                                                            <i class="bi bi-pencil-square text-primary me-2"></i>Edit Blood Test Reminder
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form action="{{ url_for('edit_reminder', rem_id=rem.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <div class="modal-body text-start">
+                                                            <div class="mb-3">
+                                                                <label for="edit_test_name{{ rem.id }}" class="form-label small fw-bold">Blood Test Name</label>
+                                                                <input type="text" name="test_name" id="edit_test_name{{ rem.id }}" class="hv-input w-100" value="{{ rem.test_name }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label for="edit_scheduled_date{{ rem.id }}" class="form-label small fw-bold">Next Test Date</label>
+                                                                <input type="date" name="scheduled_date" id="edit_scheduled_date{{ rem.id }}" class="hv-input w-100" value="{{ rem.scheduled_date.strftime('%Y-%m-%d') }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                                                                <i class="bi bi-check-circle-fill"></i> Save Changes
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Upcoming Section -->
+                            {% if upcoming_tests %}
+                                <div class="mb-3">
+                                    <div class="text-info fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-clock-history me-1"></i>Upcoming Blood Tests ({{ upcoming_tests|length }})
+                                    </div>
+                                    {% for rem in upcoming_tests %}
+                                        <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-info border-opacity-10" style="background: rgba(13, 202, 240, 0.03);">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(13, 202, 240, 0.1);color:#0dcaf0;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <div style="font-weight:600; font-size: 0.88rem;">{{ rem.test_name }}</div>
+                                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-calendar3 me-1"></i>Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <form action="{{ url_for('complete_reminder', rem_id=rem.id) }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-primary p-1.5 px-2" style="font-size:0.75rem; width: auto; background: var(--hv-primary);" title="Mark as Completed" aria-label="Mark as Completed">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="hv-btn hv-btn-outline p-1.5 px-2" style="font-size:0.75rem; width: auto;" data-bs-toggle="modal" data-bs-target="#editReminderModal{{ rem.id }}" title="Edit Reminder" aria-label="Edit Reminder">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                                <form action="{{ url_for('delete_reminder', rem_id=rem.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this reminder?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-danger p-1.5 px-2" style="font-size:0.75rem; width: auto;" title="Delete Reminder" aria-label="Delete Reminder">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <!-- Edit Reminder Modal -->
+                                        <div class="modal fade" id="editReminderModal{{ rem.id }}" tabindex="-1" aria-labelledby="editReminderModalLabel{{ rem.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content text-white">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="editReminderModalLabel{{ rem.id }}">
+                                                            <i class="bi bi-pencil-square text-primary me-2"></i>Edit Blood Test Reminder
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form action="{{ url_for('edit_reminder', rem_id=rem.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <div class="modal-body text-start">
+                                                            <div class="mb-3">
+                                                                <label for="edit_test_name{{ rem.id }}" class="form-label small fw-bold">Blood Test Name</label>
+                                                                <input type="text" name="test_name" id="edit_test_name{{ rem.id }}" class="hv-input w-100" value="{{ rem.test_name }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label for="edit_scheduled_date{{ rem.id }}" class="form-label small fw-bold">Next Test Date</label>
+                                                                <input type="date" name="scheduled_date" id="edit_scheduled_date{{ rem.id }}" class="hv-input w-100" value="{{ rem.scheduled_date.strftime('%Y-%m-%d') }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                                                                <i class="bi bi-check-circle-fill"></i> Save Changes
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 flex-grow-1 d-flex flex-column align-items-center justify-content-center" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-bell-slash" style="font-size:2.5rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0" style="font-size:0.85rem;">No active blood test reminders.</p>
+                            <a href="{{ url_for('schedule_reminder') }}" class="hv-btn hv-btn-primary mt-3" style="font-size:0.85rem;padding:0.45rem 1rem;">
+                                <i class="bi bi-plus-circle"></i> Schedule reminder
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Appointment Modal -->
+    <div class="modal fade" id="bookAppointmentModal" tabindex="-1" aria-labelledby="bookAppointmentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookAppointmentModalLabel">
+                        <i class="bi bi-calendar-plus-fill text-primary me-2"></i>Book Doctor Appointment
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('book_appointment') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="modal-body text-start">
+                        <div class="mb-3">
+                            <label for="doctor_id" class="form-label small fw-bold">Select Doctor</label>
+                            <select name="doctor_id" id="doctor_id" class="hv-input w-100" required>
+                                <option value="" disabled selected>-- Select a Doctor --</option>
+                                {% for doc in doctors %}
+                                    <option value="{{ doc.id }}">Dr. {{ doc.full_name }} ({{ doc.specialization }} - {{ doc.hospital_name or 'General Hospital' }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="appointment_date" class="form-label small fw-bold">Appointment Date</label>
+                                <input type="date" name="appointment_date" id="appointment_date" class="hv-input w-100" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="appointment_time" class="form-label small fw-bold">Appointment Time</label>
+                                <input type="time" name="appointment_time" id="appointment_time" class="hv-input w-100" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reason" class="form-label small fw-bold">Reason for Visit</label>
+                            <textarea name="reason" id="reason" class="hv-input w-100" rows="3" placeholder="Describe the symptom or reason for this appointment..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                            <i class="bi bi-calendar-check-fill"></i> Schedule Appointment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Reminder Modal -->
+    <div class="modal fade" id="scheduleReminderModal" tabindex="-1" aria-labelledby="scheduleReminderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="scheduleReminderModalLabel">
+                        <i class="bi bi-droplet-fill text-danger me-2"></i>Schedule Blood Test Reminder
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('schedule_reminder') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="modal-body text-start">
+                        <div class="mb-3">
+                            <label for="scheduled_test_name" class="form-label small fw-bold">Blood Test Name</label>
+                            <input type="text" name="test_name" id="scheduled_test_name" class="hv-input w-100" placeholder="e.g. Complete Blood Count, HbA1c" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="scheduled_date" class="form-label small fw-bold">Scheduled Blood Test Date</label>
+                            <input type="date" name="scheduled_date" id="scheduled_date" class="hv-input w-100" required>
+                            <div class="form-text text-muted small mt-1">
+                                We will flag this test as Overdue if not completed by this date, or Due Soon starting 3 days in advance.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                            <i class="bi bi-clock-fill"></i> Schedule Reminder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const apptDateInput = document.getElementById('appointment_date');
+        const remDateInput = document.getElementById('scheduled_date');
+        if (apptDateInput) apptDateInput.setAttribute('min', todayStr);
+        if (remDateInput) remDateInput.setAttribute('min', todayStr);
+    });
+    </script>
+
+    <!-- Document Access Control Section -->
+    <div class="row g-4 mt-4">
+        <!-- Pending Access Requests Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-shield-lock-fill text-warning"></i> Pending Access Requests
+                    </h5>
+                    
+                    {% if pending_requests %}
+                        <div class="table-responsive">
+                            <table class="hv-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Professional</th>
+                                        <th>Role</th>
+                                        <th style="text-align:right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in pending_requests %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="hv-avatar" style="width:32px;height:32px;font-size:0.8rem;background:var(--hv-surface-2);">
+                                                    {{ req.professional.full_name[0] | upper }}
+                                                </div>
+                                                <div style="font-weight:600;">
+                                                    {% if req.professional.role == 'doctor' %}Dr. {% endif %}{{ req.professional.full_name }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="hv-role-badge {{ req.professional.role }}" style="font-size:0.6rem;padding:0.2rem 0.5rem;">
+                                                {{ req.professional.role }}
+                                            </span>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <div class="d-inline-flex gap-2">
+                                                <form action="{{ url_for('respond_access_request', access_id=req.id, action='approve') }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm" style="background:var(--hv-primary);padding:0.35rem 0.75rem;">
+                                                        <i class="bi bi-check-lg"></i> Approve
+                                                    </button>
+                                                </form>
+                                                <form action="{{ url_for('respond_access_request', access_id=req.id, action='reject') }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm" style="padding:0.35rem 0.75rem;">
+                                                        <i class="bi bi-x-lg"></i> Reject
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-shield-check" style="font-size:2.5rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0" style="font-size:0.85rem;">No pending access requests.</p>
+                            <a href="#grant-access-card" class="hv-btn hv-btn-primary mt-3" style="font-size:0.85rem;padding:0.45rem 1rem;">
+                                <i class="bi bi-person-plus"></i> Invite doctor
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Permissions & Grant Access Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-shield-fill-check text-success"></i> Granted Permissions & New Access
+                    </h5>
+
+                    <!-- Quick Grant Form -->
+                    <form action="{{ url_for('grant_access') }}" method="POST" class="mb-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="d-flex gap-2 flex-column flex-sm-row">
+                            <select name="professional_id" class="hv-input flex-grow-1" required>
+                                <option value="" disabled selected>-- Select Doctor or Laboratory --</option>
+                                <optgroup label="Doctors">
+                                    {% for doc in doctors %}
+                                        {% set is_already_granted = active_accesses | selectattr("professional_id", "equalto", doc.id) | list | length > 0 %}
+                                        {% set is_pending = pending_requests | selectattr("professional_id", "equalto", doc.id) | list | length > 0 %}
+                                        <option value="{{ doc.id }}" {% if is_already_granted or is_pending %}disabled{% endif %}>
+                                            Dr. {{ doc.full_name }} {% if is_already_granted %}(Granted){% elif is_pending %}(Pending Request){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                                <optgroup label="Laboratories">
+                                    {% for lab in laboratories %}
+                                        {% set is_already_granted = active_accesses | selectattr("professional_id", "equalto", lab.id) | list | length > 0 %}
+                                        {% set is_pending = pending_requests | selectattr("professional_id", "equalto", lab.id) | list | length > 0 %}
+                                        <option value="{{ lab.id }}" {% if is_already_granted or is_pending %}disabled{% endif %}>
+                                            {{ lab.full_name }} {% if is_already_granted %}(Granted){% elif is_pending %}(Pending Request){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                            </select>
+                            <button type="submit" class="hv-btn hv-btn-primary" style="width:auto;white-space:nowrap;">
+                                <i class="bi bi-person-plus-fill"></i> Grant Access
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Active Access Permissions Table -->
+                    {% if active_accesses %}
+                        <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                            <table class="hv-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Granted Professional</th>
+                                        <th>Role</th>
+                                        <th style="text-align:right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for access in active_accesses %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="hv-avatar" style="width:32px;height:32px;font-size:0.8rem;background:var(--hv-surface-2);">
+                                                    {{ access.professional.full_name[0] | upper }}
+                                                </div>
+                                                <div style="font-weight:600;">
+                                                    {% if access.professional.role == 'doctor' %}Dr. {% endif %}{{ access.professional.full_name }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="hv-role-badge {{ access.professional.role }}" style="font-size:0.6rem;padding:0.2rem 0.5rem;">
+                                                {{ access.professional.role }}
+                                            </span>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <form action="{{ url_for('revoke_access', access_id=access.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to revoke access for this professional?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm" style="padding:0.35rem 0.75rem;">
+                                                    <i class="bi bi-shield-x"></i> Revoke
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-shield-slash" style="font-size:2.2rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0" style="font-size:0.85rem;">No active document permissions.</p>
+                            <a href="#grant-access-card" class="hv-btn hv-btn-primary mt-3" style="font-size:0.85rem;padding:0.45rem 1rem;">
+                                <i class="bi bi-person-plus"></i> Grant access
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Patient Health Vault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="hv-welcome d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h2><i class="bi bi-archive-fill me-2" style="font-size:1.5rem;"></i>Patient Health Vault</h2>
+            <p class="mb-0">Securely store, organize, and access all your medical records in one place.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('upload_record') }}" class="hv-btn hv-btn-outline border-white text-white">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Upload New Record
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filter Toolbar -->
+    <div class="hv-card p-3 mb-4">
+        <form method="GET" action="{{ url_for('health_vault') }}" class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="hv-vault-toolbar w-100 flex-grow-1">
+                <div class="position-relative flex-grow-1" style="min-width: 250px;">
+                    <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" name="search" class="hv-input ps-5 w-100" placeholder="Search by title or description..." value="{{ search_query }}">
+                </div>
+                <select name="category" class="hv-input flex-grow-1 flex-md-grow-0" style="min-width: 180px;">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="hv-btn hv-btn-primary py-2 px-4" style="width: auto;">
+                    <i class="bi bi-funnel"></i> Apply
+                </button>
+                {% if search_query or category_filter %}
+                <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline py-2 px-4" style="width: auto;">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Stats & Record Count -->
+    <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+        <div class="small text-muted">
+            Showing {{ records|length }} of {{ total_records }} total records
+        </div>
+    </div>
+
+    <!-- Records Grid / List -->
+    {% if records %}
+    <div class="row g-4">
+        {% for record in records %}
+        <div class="col-md-6 col-lg-4">
+            <div class="hv-record-card">
+                <!-- Badges header -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    {% set cat_slug = record.category.lower().replace(' ', '-') %}
+                    <span class="hv-category-badge hv-cat-{{ cat_slug }}">
+                        {% if record.category == 'Prescription' %}
+                            <i class="bi bi-capsule"></i>
+                        {% elif record.category == 'Blood Test' %}
+                            <i class="bi bi-droplet-fill"></i>
+                        {% elif record.category == 'X-Ray' or record.category == 'MRI' %}
+                            <i class="bi bi-person-bounding-box"></i>
+                        {% elif record.category == 'Vaccination' %}
+                            <i class="bi bi-patch-check-fill"></i>
+                        {% elif record.category == 'Discharge Summary' %}
+                            <i class="bi bi-file-earmark-medical"></i>
+                        {% else %}
+                            <i class="bi bi-file-earmark"></i>
+                        {% endif %}
+                        {{ record.category }}
+                    </span>
+                    
+                    {% set file_ext = record.file_path.split('.')[-1] %}
+                    <span class="hv-file-badge {{ file_ext }}">
+                        <i class="bi bi-filetype-{{ file_ext if file_ext in ['pdf', 'png', 'jpg', 'jpeg'] else 'txt' }}"></i> {{ file_ext }}
+                    </span>
+                </div>
+
+                <!-- Record Content -->
+                <h4 class="record-title text-truncate" title="{{ record.title }}">{{ record.title }}</h4>
+                <p class="record-desc">{{ record.description if record.description else 'No description provided.' }}</p>
+
+                <!-- Record Footer Metadata -->
+                <div class="record-meta mb-3">
+                    <span>
+                        <i class="bi bi-calendar3 me-1"></i>
+                        {{ record.upload_date.strftime('%b %d, %Y') }}
+                    </span>
+                    <span class="text-truncate" style="max-width: 150px;" title="{{ record.file_path }}">
+                        <i class="bi bi-paperclip me-1"></i>
+                        {{ record.file_path }}
+                    </span>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="d-flex justify-content-between align-items-center mt-auto gap-2">
+                    <a href="{{ url_for('view_record', record_id=record.id) }}" class="hv-btn hv-btn-outline hv-btn-sm flex-grow-1">
+                        <i class="bi bi-eye"></i> View details
+                    </a>
+                    <button type="button" class="hv-btn hv-btn-danger hv-btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ record.id }}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal{{ record.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ record.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content text-white">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteModalLabel{{ record.id }}">
+                            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Delete Health Record
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete the record <strong>"{{ record.title }}"</strong>?</p>
+                        <p class="text-danger small mb-0"><i class="bi bi-info-circle me-1"></i>This action cannot be undone and will permanently delete the file from the server.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                        <form action="{{ url_for('delete_record', record_id=record.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm py-2 px-3">
+                                <i class="bi bi-trash-fill"></i> Delete Record
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="hv-card py-5 text-center">
+        <div class="card-body">
+            <div class="mb-4">
+                <i class="bi bi-folder-x" style="font-size: 4rem; color: var(--hv-text-muted); opacity: 0.6;"></i>
+            </div>
+            <h3>No Records Found</h3>
+            <p class="text-muted max-width-500 mx-auto">
+                {% if search_query or category_filter %}
+                No medical records matched your search filters. Try adjusting your search query or category.
+                {% else %}
+                Your health vault is empty. Upload your prescriptions, blood tests, X-Rays, and other health records for safe keeping.
+                {% endif %}
+            </p>
+            <div class="mt-4">
+                {% if search_query or category_filter %}
+                <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline">
+                    <i class="bi bi-arrow-left"></i> View All Records
+                </a>
+                {% else %}
+                <a href="{{ url_for('upload_record') }}" class="hv-btn hv-btn-primary">
+                    <i class="bi bi-cloud-arrow-up-fill"></i> Upload Your First Record
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

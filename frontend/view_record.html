@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}View Record — {{ record.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Navigation Back Button -->
+    {% if current_user.role == 'patient' %}
+        <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline mb-4" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+            <i class="bi bi-arrow-left"></i> Back to Vault
+        </a>
+    {% else %}
+        <a href="{{ url_for('view_patient', patient_id=record.patient_id) }}" class="hv-btn hv-btn-outline mb-4" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+            <i class="bi bi-arrow-left"></i> Back to Patient Profile
+        </a>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Record Metadata Sidebar -->
+        <div class="col-lg-4">
+            <div class="hv-card h-100">
+                <div class="card-body d-flex flex-column h-100">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-file-earmark-medical-fill"></i> Record Details
+                    </h5>
+
+                    <!-- Category Badge -->
+                    <div class="mb-3">
+                        {% set cat_slug = record.category.lower().replace(' ', '-') %}
+                        <span class="hv-category-badge hv-cat-{{ cat_slug }}" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                            {% if record.category == 'Prescription' %}
+                                <i class="bi bi-capsule"></i>
+                            {% elif record.category == 'Blood Test' %}
+                                <i class="bi bi-droplet-fill"></i>
+                            {% elif record.category == 'X-Ray' or record.category == 'MRI' %}
+                                <i class="bi bi-person-bounding-box"></i>
+                            {% elif record.category == 'Vaccination' %}
+                                <i class="bi bi-patch-check-fill"></i>
+                            {% elif record.category == 'Discharge Summary' %}
+                                <i class="bi bi-file-earmark-medical"></i>
+                            {% else %}
+                                <i class="bi bi-file-earmark"></i>
+                            {% endif %}
+                            {{ record.category }}
+                        </span>
+                    </div>
+
+                    <!-- Details Table -->
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Title</span>
+                        <span class="hv-info-value" style="word-break: break-all;">{{ record.title }}</span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Patient</span>
+                        <span class="hv-info-value">{{ record.patient.full_name }}</span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Uploaded On</span>
+                        <span class="hv-info-value">{{ record.upload_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">File Name</span>
+                        <span class="hv-info-value text-truncate" style="max-width: 180px;" title="{{ record.file_path }}">{{ record.file_path }}</span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mt-4 flex-grow-1">
+                        <h6 class="text-muted small font-weight-bold uppercase" style="letter-spacing:0.5px;">DESCRIPTION / NOTES</h6>
+                        <div class="p-3 mt-2" style="background: var(--hv-surface-2); border-radius: var(--hv-radius-sm); font-size: 0.9rem; min-height: 80px; white-space: pre-wrap;">{{ record.description if record.description else 'No description or remarks were provided for this document.' }}</div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2 mt-4 pt-3 border-top border-secondary">
+                        <a href="{{ url_for('serve_upload', filename=record.file_path) }}" class="hv-btn hv-btn-primary" target="_blank" download>
+                            <i class="bi bi-download"></i> Download Document
+                        </a>
+                        {% if current_user.role == 'patient' %}
+                        <button type="button" class="hv-btn hv-btn-danger" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">
+                            <i class="bi bi-trash"></i> Delete Record
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Preview Area -->
+        <div class="col-lg-8">
+            <div class="hv-card h-100">
+                <div class="card-body d-flex flex-column h-100">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-eye-fill"></i> Document Preview
+                    </h5>
+
+                    <div class="hv-preview-container flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 500px;">
+                        {% set file_ext = record.file_path.split('.')[-1].lower() %}
+                        
+                        {% if file_ext == 'pdf' %}
+                            <div class="w-100 h-100 d-flex flex-column">
+                                <object data="{{ url_for('serve_upload', filename=record.file_path) }}" type="application/pdf" class="w-100 flex-grow-1" style="min-height: 550px;">
+                                    <div class="text-center p-4">
+                                        <i class="bi bi-file-pdf text-danger" style="font-size:4rem;"></i>
+                                        <p class="mt-3">PDF preview is not supported by your browser or device.</p>
+                                        <a href="{{ url_for('serve_upload', filename=record.file_path) }}" class="hv-btn hv-btn-outline" target="_blank">
+                                            <i class="bi bi-box-arrow-up-right"></i> Open in New Tab
+                                        </a>
+                                    </div>
+                                </object>
+                            </div>
+                        {% elif file_ext in ['jpg', 'jpeg', 'png'] %}
+                            <img src="{{ url_for('serve_upload', filename=record.file_path) }}" alt="{{ record.title }}" class="img-fluid" style="object-fit: contain; max-height: 550px;">
+                        {% else %}
+                            <div class="text-center">
+                                <i class="bi bi-file-earmark-arrow-down" style="font-size: 4rem; color: var(--hv-text-muted);"></i>
+                                <p class="mt-3">Preview unavailable for this format.</p>
+                                <a href="{{ url_for('serve_upload', filename=record.file_path) }}" class="hv-btn hv-btn-outline" download>
+                                    <i class="bi bi-download"></i> Download to View
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.role == 'patient' %}
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteRecordModal" tabindex="-1" aria-labelledby="deleteRecordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-white">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteRecordModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Permanently Delete Record?
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the record <strong>"{{ record.title }}"</strong>?</p>
+                <p class="text-danger small mb-0"><i class="bi bi-info-circle me-1"></i>This action cannot be undone. The database entry and the actual file will be permanently removed.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('delete_record', record_id=record.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm py-2 px-3">
+                        <i class="bi bi-trash-fill"></i> Delete Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

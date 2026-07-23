@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block title %}Smart Health Timeline{% endblock %}
+
+{% block content %}
+<style>
+    .tl-container { position: relative; padding-left: 2.5rem; }
+    .tl-container::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, var(--hv-primary), transparent);
+        border-radius: 2px;
+    }
+    .tl-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+        animation: tl-fade-in 0.5s ease forwards;
+        opacity: 0;
+    }
+    .tl-item:nth-child(1) { animation-delay: 0.05s; }
+    .tl-item:nth-child(2) { animation-delay: 0.1s; }
+    .tl-item:nth-child(3) { animation-delay: 0.15s; }
+    .tl-item:nth-child(4) { animation-delay: 0.2s; }
+    .tl-item:nth-child(5) { animation-delay: 0.25s; }
+    .tl-item:nth-child(n+6) { animation-delay: 0.3s; }
+    @keyframes tl-fade-in {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    .tl-dot {
+        position: absolute;
+        left: -2.5rem;
+        top: 1.2rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        z-index: 2;
+        box-shadow: 0 0 0 4px var(--hv-bg);
+    }
+    /* Dot indicators: bg is a low-alpha tint of the accent (works on both
+       light and dark surfaces); icon color uses the theme-aware token. */
+    .tl-dot.teal   { background: rgba(var(--hv-primary-rgb), 0.15); color: var(--hv-primary); }
+    .tl-dot.blue   { background: rgba(96, 165, 250, 0.15); color: var(--hv-accent-blue); }
+    .tl-dot.pink   { background: rgba(232, 72, 142, 0.15); color: var(--hv-accent-pink); }
+    .tl-dot.purple { background: rgba(175, 82, 222, 0.15); color: var(--hv-accent-purple); }
+    .tl-card .tl-subtitle.purple { color: var(--hv-accent-purple); }
+    .tl-dot.green  { background: rgba(36, 197, 94, 0.15); color: var(--hv-accent-green); }
+    .tl-card .tl-subtitle.green { color: var(--hv-accent-green); }
+    .tl-dot.danger { background: rgba(215, 0, 21, 0.15); color: var(--hv-accent-red); }
+    .tl-card .tl-subtitle.danger { color: var(--hv-accent-red); }
+    .tl-card {
+        background: var(--hv-bg-soft);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: var(--hv-radius-sm);
+        padding: 1.15rem 1.35rem;
+        transition: var(--hv-transition);
+    }
+    .tl-card:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow: var(--hv-shadow-sm);
+        transform: translateX(4px);
+    }
+    .tl-card .tl-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 0.15rem;
+    }
+    .tl-card .tl-subtitle {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.35rem;
+    }
+    .tl-card .tl-subtitle.teal { color: var(--hv-primary); }
+    .tl-card .tl-subtitle.blue { color: var(--hv-accent-blue); }
+    .tl-card .tl-subtitle.pink { color: var(--hv-accent-pink); }
+    .tl-card .tl-desc {
+        font-size: 0.84rem;
+        color: var(--hv-text-muted);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .tl-card .tl-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.65rem;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--hv-border-subtle);
+        font-size: 0.75rem;
+        color: var(--hv-text-muted);
+    }
+    .tl-date-group {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--hv-text-muted);
+        margin-bottom: 0.75rem;
+        padding: 0.4rem 0.8rem;
+        background: var(--hv-surface-2);
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        position: relative;
+    }
+    .tl-filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    .tl-filter-btn {
+        padding: 0.4rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border: 1px solid var(--hv-border-subtle);
+        background: transparent;
+        color: var(--hv-text-muted);
+        cursor: pointer;
+        transition: var(--hv-transition);
+        font-family: 'Inter', sans-serif;
+    }
+    .tl-filter-btn:hover { background: var(--hv-bg-soft); color: var(--hv-text); }
+    .tl-filter-btn.active {
+        background: var(--hv-text);
+        color: var(--hv-bg);
+        border-color: var(--hv-text);
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="hv-welcome">
+        <h2><i class="bi bi-clock-history me-2" style="font-size:1.4rem;color:var(--hv-primary);"></i>Smart Health Timeline</h2>
+        <p>All your health records, doctor notes, and lab reports in one unified chronological view.</p>
+    </div>
+
+    <!-- Search, Filter & Sort Form Toolbar -->
+    <div class="hv-card p-3 mb-4">
+        <form method="GET" action="{{ url_for('health_timeline') }}" class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="w-100 flex-grow-1 d-flex flex-column flex-sm-row gap-2">
+                <!-- Search Input -->
+                <div class="position-relative flex-grow-1" style="min-width: 250px;">
+                    <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" name="search" class="hv-input ps-5 w-100" placeholder="Search events or diagnosis..." value="{{ search_query }}">
+                </div>
+                <!-- Event Type Filter -->
+                <select name="type" class="hv-input" style="min-width: 180px;">
+                    <option value="all" {% if type_filter == 'all' or not type_filter %}selected{% endif %}>All Event Types</option>
+                    <option value="record" {% if type_filter == 'record' %}selected{% endif %}>Health Records</option>
+                    <option value="prescription" {% if type_filter == 'prescription' %}selected{% endif %}>Prescriptions</option>
+                    <option value="lab_report" {% if type_filter == 'lab_report' %}selected{% endif %}>Lab Reports</option>
+                    <option value="doctor_note" {% if type_filter == 'doctor_note' %}selected{% endif %}>Doctor Notes</option>
+                    <option value="appointment" {% if type_filter == 'appointment' %}selected{% endif %}>Appointments</option>
+                    <option value="reminder" {% if type_filter == 'reminder' %}selected{% endif %}>Blood Test Reminders</option>
+                </select>
+                <!-- Sort Order Selector -->
+                <select name="sort" class="hv-input" style="min-width: 150px;">
+                    <option value="desc" {% if sort_order == 'desc' or not sort_order %}selected{% endif %}>Latest First</option>
+                    <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Oldest First</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="hv-btn hv-btn-primary py-2 px-4" style="width: auto;">
+                    <i class="bi bi-funnel"></i> Apply
+                </button>
+                {% if search_query or type_filter and type_filter != 'all' or sort_order != 'desc' %}
+                <a href="{{ url_for('health_timeline') }}" class="hv-btn hv-btn-outline py-2 px-4" style="width: auto;">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Timeline -->
+    {% if timeline %}
+    <div class="tl-container" id="timelineContainer">
+        {% set ns = namespace(current_month='') %}
+        {% for event in timeline %}
+            {% set event_month = event.date.strftime('%B %Y') %}
+            {% if event_month != ns.current_month %}
+                {% set ns.current_month = event_month %}
+                <div class="tl-date-group">
+                    <i class="bi bi-calendar3"></i> {{ event_month }}
+                </div>
+            {% endif %}
+            <div class="tl-item" data-type="{{ event.type }}">
+                <div class="tl-dot {{ event.color }}">
+                    <i class="bi {{ event.icon }}"></i>
+                </div>
+                <div class="tl-card">
+                    <div class="tl-subtitle {{ event.color }}">{{ event.subtitle }}</div>
+                    <div class="tl-title">{{ event.title }}</div>
+                    {% if event.description %}
+                    <div class="tl-desc">{{ event.description }}</div>
+                    {% endif %}
+                    <div class="tl-footer">
+                        <span><i class="bi bi-clock me-1"></i>{{ event.date.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                        <a href="{{ event.link }}" class="hv-btn hv-btn-outline" style="padding:0.2rem 0.6rem;font-size:0.72rem;" {% if event.type == 'lab_report' %}target="_blank"{% endif %}>
+                            <i class="bi bi-arrow-up-right"></i> View
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="hv-card py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-clock-history" style="font-size:4rem;color:var(--hv-text-muted);opacity:0.4;"></i>
+            <h3 class="mt-3">No Events Found</h3>
+            <p class="text-muted">No health events matched your search or filters. Try adjusting them.</p>
+            <a href="{{ url_for('health_timeline') }}" class="hv-btn hv-btn-outline" style="width:auto;padding:0.6rem 1.5rem;">
+                <i class="bi bi-arrow-left"></i> Back to Timeline
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

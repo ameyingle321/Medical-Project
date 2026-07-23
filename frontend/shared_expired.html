@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Expired — HealthVault</title>
+
+    <!-- Block theme-init script — see base.html for explanation. -->
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('hv-theme');
+                var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hv-primary: #DE2A45;
+            --hv-bg: #FFFFFF;
+            --hv-text: #1D1D1F;
+            --hv-text-body: #6E6E73;
+            --hv-text-muted: #86868B;
+            --hv-border-subtle: #E8E8ED;
+            --hv-bg-soft: #F5F5F7;
+        }
+        :root[data-theme="dark"] {
+            --hv-primary: #FF6B7F;
+            --hv-bg: #000000;
+            --hv-text: #F5F5F7;
+            --hv-text-body: #A1A1A6;
+            --hv-text-muted: #86868B;
+            --hv-border-subtle: #2D2D2D;
+            --hv-bg-soft: #1D1D1F;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--hv-bg);
+            color: var(--hv-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 150ms ease, color 150ms ease;
+            position: relative;
+        }
+        .expired-container {
+            position: relative;
+            max-width: 440px;
+        }
+        .expired-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 9999px;
+            background: var(--hv-bg-soft);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: var(--hv-primary);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--hv-border-subtle);
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: var(--hv-text);
+            letter-spacing: -0.3px;
+        }
+        p {
+            color: var(--hv-text-body);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .expired-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-border-subtle);
+        }
+
+        /* Floating theme toggle in the corner */
+        .exp-theme-toggle {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: transparent;
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-bg-soft);
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: color 150ms ease, border-color 150ms ease, background 150ms ease, transform 150ms ease;
+            z-index: 10;
+        }
+        :root[data-theme="dark"] .exp-theme-toggle {
+            border-color: var(--hv-border-subtle);
+        }
+        .exp-theme-toggle:hover {
+            color: var(--hv-text);
+            background: var(--hv-bg-soft);
+        }
+        .exp-theme-toggle:active { transform: scale(0.92); }
+    </style>
+</head>
+<body>
+    <button type="button" id="theme-toggle" class="exp-theme-toggle" aria-label="Toggle theme">
+        <i class="bi bi-moon-fill"></i>
+    </button>
+    <div class="expired-container">
+        <div class="expired-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <h1>Link Expired</h1>
+        <p>This shared health record link has expired and access has been automatically revoked. For security, all temporary sharing links are time-limited.</p>
+        <div class="expired-badge">
+            <i class="bi bi-clock-history"></i>
+            Access Revoked
+        </div>
+    </div>
+
+    <script src="/static/js/theme.js"></script>
+</body>
+</html>

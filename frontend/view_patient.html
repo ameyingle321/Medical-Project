@@ -1,0 +1,564 @@
+{% extends 'base.html' %}
+{% block title %}Patient — {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Doctor Note Cards */
+    .hv-note-card {
+        background: var(--hv-surface-2);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: var(--hv-radius-sm);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        transition: var(--hv-transition);
+    }
+    .hv-note-card:hover {
+        border-color: rgba(102, 126, 234, 0.3);
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+    }
+    .hv-note-card:last-child { margin-bottom: 0; }
+    .hv-note-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--hv-border-subtle);
+    }
+    .hv-note-doctor {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .hv-note-doctor .doctor-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        color: #fff;
+        background: var(--hv-primary);
+        flex-shrink: 0;
+    }
+    .hv-note-date {
+        font-size: 0.75rem;
+        color: var(--hv-text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .hv-note-section {
+        margin-bottom: 0.75rem;
+    }
+    .hv-note-section:last-child { margin-bottom: 0; }
+    .hv-note-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--hv-text-muted);
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .hv-note-label .label-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .hv-note-label .label-dot.diagnosis { background: var(--hv-accent-red); }
+    .hv-note-label .label-dot.treatment { background: var(--hv-accent-blue); }
+    .hv-note-label .label-dot.prescription { background: var(--hv-accent-green); }
+    .hv-note-content {
+        font-size: 0.88rem;
+        color: var(--hv-text);
+        line-height: 1.6;
+        white-space: pre-wrap;
+        padding: 0.5rem 0.75rem;
+        background: var(--hv-bg-soft);
+        border-radius: 6px;
+        border-left: 3px solid var(--hv-border-subtle);
+    }
+    .hv-note-content.empty {
+        color: var(--hv-text-muted);
+        font-style: italic;
+    }
+
+    /* Lab Report Cards */
+    .hv-report-card {
+        background: var(--hv-surface-2);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: var(--hv-radius-sm);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        transition: var(--hv-transition);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .hv-report-card:hover {
+        border-color: rgba(240, 147, 251, 0.3);
+        box-shadow: 0 4px 16px rgba(240, 147, 251, 0.08);
+    }
+    .hv-report-card:last-child { margin-bottom: 0; }
+    .hv-report-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    .hv-report-body { flex-grow: 1; min-width: 0; }
+    .hv-report-meta {
+        font-size: 0.75rem;
+        color: var(--hv-text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 0.35rem;
+        flex-wrap: wrap;
+    }
+    .hv-report-actions { flex-shrink: 0; }
+
+    /* Section count badge */
+    .hv-section-count {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        background: rgba(var(--hv-primary-rgb), 0.12);
+        color: var(--hv-primary);
+    }
+
+    /* Tabs styling */
+    .hv-tabs {
+        display: flex;
+        gap: 0.25rem;
+        background: var(--hv-surface-2);
+        padding: 0.3rem;
+        border-radius: var(--hv-radius-sm);
+        margin-bottom: 1.5rem;
+    }
+    .hv-tab {
+        flex: 1;
+        text-align: center;
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--hv-text-muted);
+        cursor: pointer;
+        transition: var(--hv-transition);
+        border: none;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+    }
+    .hv-tab:hover { color: var(--hv-text); background: var(--hv-bg-soft); }
+    .hv-tab.active {
+        color: var(--hv-text);
+        background: var(--hv-surface);
+        box-shadow: var(--hv-shadow-xs);
+    }
+    .hv-tab-content { display: none; }
+    .hv-tab-content.active { display: block; }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Back Link -->
+            <a href="{{ url_for('dashboard') }}" class="hv-btn hv-btn-outline mb-4" style="padding:0.4rem 1rem;font-size:0.85rem;">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <!-- Patient Header -->
+            <div class="hv-card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                        <div class="hv-avatar" style="background:var(--hv-primary);width:56px;height:56px;font-size:1.4rem;border-radius:9999px;">
+                            {{ patient.full_name[0] | upper }}
+                        </div>
+                        <div>
+                            <h4 style="font-weight:700;margin:0;">{{ patient.full_name }}</h4>
+                            <span style="color:var(--hv-text-muted);font-size:0.85rem;">{{ patient.email }} · ID: #{{ patient.id }}</span>
+                        </div>
+                        <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+                            {% if current_user.role == 'doctor' %}
+                            <button type="button" class="hv-btn hv-btn-primary hv-btn-sm" data-bs-toggle="modal" data-bs-target="#addDoctorNoteModal">
+                                <i class="bi bi-file-earmark-plus"></i> Add Clinical Note
+                            </button>
+                            {% elif current_user.role == 'laboratory' %}
+                            <button type="button" class="hv-btn hv-btn-primary hv-btn-sm" data-bs-toggle="modal" data-bs-target="#uploadLabReportModal">
+                                <i class="bi bi-cloud-upload"></i> Upload Lab Report
+                            </button>
+                            {% endif %}
+                            <span class="hv-role-badge patient ms-1">
+                                <i class="bi bi-person-fill"></i> Patient
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medical Details -->
+            <div class="hv-card">
+                <div class="card-body">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-file-earmark-medical-fill"></i> Medical Information
+                    </h5>
+
+                    {% if profile %}
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Patient ID</span>
+                        <span class="hv-info-value">#{{ patient.id }}</span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Age</span>
+                        <span class="hv-info-value {% if not profile.age %}empty{% endif %}">
+                            {{ profile.age if profile.age else 'Not set' }}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Gender</span>
+                        <span class="hv-info-value {% if not profile.gender %}empty{% endif %}">
+                            {{ profile.gender if profile.gender else 'Not set' }}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Blood Group</span>
+                        <span class="hv-info-value {% if not profile.blood_group %}empty{% endif %}">
+                            {% if profile.blood_group %}
+                                <span style="background:rgba(239,68,68,0.15);color:#f87171;padding:0.2rem 0.6rem;border-radius:6px;font-weight:600;font-size:0.85rem;">
+                                    <i class="bi bi-droplet-fill me-1"></i>{{ profile.blood_group }}
+                                </span>
+                            {% else %}
+                                Not set
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Emergency Contact</span>
+                        <span class="hv-info-value {% if not profile.emergency_contact %}empty{% endif %}">
+                            {{ profile.emergency_contact if profile.emergency_contact else 'Not set' }}
+                        </span>
+                    </div>
+                    <div class="hv-info-row">
+                        <span class="hv-info-label">Registered On</span>
+                        <span class="hv-info-value">
+                            {{ patient.created_at.strftime('%B %d, %Y at %I:%M %p') if patient.created_at else 'N/A' }}
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                        <i class="bi bi-exclamation-circle" style="font-size:2.5rem;opacity:0.4;"></i>
+                        <p class="mt-2 mb-0">This patient has not completed their medical profile yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tabbed Records Section -->
+            <div class="hv-card mt-4">
+                <div class="card-body">
+                    <!-- Tab Navigation -->
+                    <div class="hv-tabs" id="recordTabs">
+                        <button class="hv-tab active" onclick="switchTab('health-records')" id="tab-health-records">
+                            <i class="bi bi-archive-fill"></i> Health Vault
+                            <span class="hv-section-count">{{ records|length }}</span>
+                        </button>
+                        <button class="hv-tab" onclick="switchTab('doctor-notes')" id="tab-doctor-notes">
+                            <i class="bi bi-clipboard2-pulse-fill"></i> Doctor Notes
+                            <span class="hv-section-count">{{ doctor_notes|length }}</span>
+                        </button>
+                        <button class="hv-tab" onclick="switchTab('lab-reports')" id="tab-lab-reports">
+                            <i class="bi bi-flask"></i> Lab Reports
+                            <span class="hv-section-count">{{ lab_reports|length }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Health Records Tab -->
+                    <div class="hv-tab-content active" id="content-health-records">
+                        {% if records %}
+                            <div class="table-responsive">
+                                <table class="hv-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Category</th>
+                                            <th>Date Uploaded</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for record in records %}
+                                            <tr>
+                                                <td>
+                                                    <div style="font-weight: 600; color: var(--hv-text); word-break: break-all;">{{ record.title }}</div>
+                                                    <div class="text-muted small text-truncate" style="max-width: 250px;">{{ record.description if record.description else 'No description' }}</div>
+                                                </td>
+                                                <td>
+                                                    {% set cat_slug = record.category.lower().replace(' ', '-') %}
+                                                    <span class="hv-category-badge hv-cat-{{ cat_slug }}">
+                                                        {{ record.category }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ record.upload_date.strftime('%b %d, %Y') }}</td>
+                                                <td class="text-end">
+                                                    <a href="{{ url_for('view_record', record_id=record.id) }}" class="hv-btn hv-btn-outline hv-btn-sm">
+                                                        <i class="bi bi-eye"></i> View File
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                                <i class="bi bi-folder-x" style="font-size:2.5rem;opacity:0.4;"></i>
+                                <p class="mt-2 mb-0">No health records uploaded by this patient yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Doctor Notes Tab -->
+                    <div class="hv-tab-content" id="content-doctor-notes">
+                        {% if doctor_notes %}
+                            {% for note in doctor_notes %}
+                            <div class="hv-note-card">
+                                <div class="hv-note-header">
+                                    <div class="hv-note-doctor">
+                                        <span class="doctor-icon">
+                                            {{ note.doctor.full_name[0] | upper }}
+                                        </span>
+                                        <div>
+                                            <div>Dr. {{ note.doctor.full_name }}</div>
+                                            <div style="font-size:0.72rem;color:var(--hv-text-muted);font-weight:400;">Attending Physician</div>
+                                        </div>
+                                    </div>
+                                    <div class="hv-note-date">
+                                        <i class="bi bi-calendar3"></i>
+                                        {{ note.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                    </div>
+                                </div>
+
+                                {% if note.diagnosis %}
+                                <div class="hv-note-section">
+                                    <div class="hv-note-label">
+                                        <span class="label-dot diagnosis"></span> Diagnosis
+                                    </div>
+                                    <div class="hv-note-content">{{ note.diagnosis }}</div>
+                                </div>
+                                {% endif %}
+
+                                {% if note.treatment %}
+                                <div class="hv-note-section">
+                                    <div class="hv-note-label">
+                                        <span class="label-dot treatment"></span> Treatment Plan
+                                    </div>
+                                    <div class="hv-note-content">{{ note.treatment }}</div>
+                                </div>
+                                {% endif %}
+
+                                {% if note.prescription %}
+                                <div class="hv-note-section">
+                                    <div class="hv-note-label">
+                                        <span class="label-dot prescription"></span> Prescription
+                                    </div>
+                                    <div class="hv-note-content">{{ note.prescription }}</div>
+                                </div>
+                                {% endif %}
+
+                                {% if not note.diagnosis and not note.treatment and not note.prescription %}
+                                <div class="hv-note-content empty">No clinical details were recorded in this note.</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                                <i class="bi bi-clipboard-x" style="font-size:2.5rem;opacity:0.4;"></i>
+                                <p class="mt-2 mb-0">No clinical notes added for this patient yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Lab Reports Tab -->
+                    <div class="hv-tab-content" id="content-lab-reports">
+                        {% if lab_reports %}
+                            {% for report in lab_reports %}
+                            <div class="hv-report-card">
+                                <div class="hv-report-icon" style="background:rgba(240, 147, 251, 0.12); color: #f093fb;">
+                                    {% if report.report_type == 'Blood Test' %}
+                                        <i class="bi bi-droplet-fill"></i>
+                                    {% elif report.report_type == 'X-Ray' %}
+                                        <i class="bi bi-person-bounding-box"></i>
+                                    {% elif report.report_type == 'MRI' %}
+                                        <i class="bi bi-cpu"></i>
+                                    {% elif report.report_type == 'Prescription' %}
+                                        <i class="bi bi-capsule"></i>
+                                    {% elif report.report_type == 'Vaccination' %}
+                                        <i class="bi bi-patch-check-fill"></i>
+                                    {% elif report.report_type == 'Discharge Summary' %}
+                                        <i class="bi bi-file-earmark-medical"></i>
+                                    {% else %}
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="hv-report-body">
+                                    <div style="font-weight:600;font-size:0.95rem;">
+                                        {% set cat_slug = report.report_type.lower().replace(' ', '-') %}
+                                        <span class="hv-category-badge hv-cat-{{ cat_slug }}">
+                                            {{ report.report_type }}
+                                        </span>
+                                    </div>
+                                    {% if report.description %}
+                                    <div style="font-size:0.85rem;color:var(--hv-text-muted);margin-top:0.35rem;" title="{{ report.description }}">
+                                        {{ report.description[:120] }}{{ '...' if report.description|length > 120 else '' }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="hv-report-meta">
+                                        <span><i class="bi bi-building me-1"></i>{{ report.lab.full_name }}</span>
+                                        <span><i class="bi bi-calendar3 me-1"></i>{{ report.uploaded_at.strftime('%b %d, %Y') }}</span>
+                                        {% set file_ext = report.report_file.split('.')[-1].lower() %}
+                                        <span class="hv-file-badge {{ file_ext }}">
+                                            <i class="bi bi-filetype-{{ file_ext if file_ext in ['pdf', 'png', 'jpg', 'jpeg'] else 'txt' }}"></i> {{ file_ext | upper }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="hv-report-actions">
+                                    <a href="{{ url_for('serve_upload', filename=report.report_file) }}" class="hv-btn hv-btn-outline hv-btn-sm" target="_blank">
+                                        <i class="bi bi-download"></i> View
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                                <i class="bi bi-flask" style="font-size:2.5rem;opacity:0.4;"></i>
+                                <p class="mt-2 mb-0">No laboratory reports uploaded for this patient yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.role == 'doctor' %}
+<!-- Add Doctor Note Modal -->
+<div class="modal fade" id="addDoctorNoteModal" tabindex="-1" aria-labelledby="addDoctorNoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content text-white">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addDoctorNoteModalLabel">
+                    <i class="bi bi-clipboard2-pulse-fill text-primary me-2"></i>Add Clinical Note for {{ patient.full_name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('add_doctor_note', patient_id=patient.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="hv-form-group">
+                        <label for="diagnosis"><i class="bi bi-search-heart me-1"></i>Diagnosis</label>
+                        <textarea id="diagnosis" name="diagnosis" class="hv-input" rows="3" placeholder="Enter clinical diagnosis..."></textarea>
+                    </div>
+                    <div class="hv-form-group">
+                        <label for="treatment"><i class="bi bi-bandaid me-1"></i>Treatment Plan</label>
+                        <textarea id="treatment" name="treatment" class="hv-input" rows="3" placeholder="Enter treatment recommendations..."></textarea>
+                    </div>
+                    <div class="hv-form-group mb-0">
+                        <label for="prescription"><i class="bi bi-capsule me-1"></i>Prescription</label>
+                        <textarea id="prescription" name="prescription" class="hv-input" rows="3" placeholder="Enter medication details..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                        <i class="bi bi-save-fill"></i> Save Note
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.role == 'laboratory' %}
+<!-- Upload Lab Report Modal -->
+<div class="modal fade" id="uploadLabReportModal" tabindex="-1" aria-labelledby="uploadLabReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-white">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadLabReportModalLabel">
+                    <i class="bi bi-cloud-upload text-info me-2"></i>Upload Lab Report for {{ patient.full_name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('upload_lab_report', patient_id=patient.id) }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="hv-form-group">
+                        <label for="category"><i class="bi bi-tag me-1"></i>Report Type / Category</label>
+                        <select id="category" name="category" class="hv-input" required>
+                            <option value="" disabled selected>-- Select a Category --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="hv-form-group">
+                        <label for="description"><i class="bi bi-card-text me-1"></i>Test Result Description</label>
+                        <textarea id="description" name="description" class="hv-input" rows="3" placeholder="Enter summary of lab findings..."></textarea>
+                    </div>
+                    <div class="hv-form-group mb-0">
+                        <label for="file"><i class="bi bi-file-earmark-arrow-up me-1"></i>Upload Document (PDF, JPG, PNG)</label>
+                        <input type="file" id="file" name="file" class="hv-input" accept=".pdf,.png,.jpg,.jpeg" required>
+                        <small class="text-muted mt-1 d-block">Max file size: 16 MB.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="hv-btn hv-btn-outline hv-btn-sm py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm py-2 px-3">
+                        <i class="bi bi-upload"></i> Upload Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tab Switching Script -->
+<script>
+    function switchTab(tabId) {
+        // Remove active from all tabs and content
+        document.querySelectorAll('.hv-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.hv-tab-content').forEach(c => c.classList.remove('active'));
+
+        // Activate selected tab and content
+        document.getElementById('tab-' + tabId).classList.add('active');
+        document.getElementById('content-' + tabId).classList.add('active');
+    }
+
+    // Auto-switch to tab if URL hash is present
+    document.addEventListener('DOMContentLoaded', function() {
+        const hash = window.location.hash.replace('#', '');
+        if (hash && document.getElementById('tab-' + hash)) {
+            switchTab(hash);
+        }
+    });
+</script>
+{% endblock %}

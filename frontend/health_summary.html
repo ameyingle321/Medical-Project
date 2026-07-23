@@ -1,0 +1,715 @@
+{% extends 'base.html' %}
+{% block title %}Health Summary{% endblock %}
+
+{% block content %}
+<style>
+    .hs-summary-card {
+        background: var(--hv-surface-2);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: var(--hv-radius-sm);
+        padding: 1.1rem 1.35rem;
+        transition: var(--hv-transition);
+    }
+    .hs-summary-card:hover {
+        border-color: rgba(255,255,255,0.18);
+        transform: translateY(-1px);
+    }
+    .hs-summary-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .hs-summary-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--hv-text-muted);
+    }
+    .hs-summary-value {
+        font-size: 0.92rem;
+        font-weight: 600;
+        margin-top: 0.1rem;
+    }
+    .hs-alert-card {
+        border-radius: var(--hv-radius-sm);
+        padding: 1.15rem 1.35rem;
+        transition: var(--hv-transition);
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    .hs-alert-card:hover { transform: translateY(-1px); }
+    .hs-alert-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    .qr-card-container {
+        background: #ffffff;
+        border-radius: var(--hv-radius);
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .qr-card-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: var(--hv-bg-soft);
+    }
+    .qr-card-container img {
+        width: 200px;
+        height: 200px;
+        border-radius: 12px;
+        border: 3px solid #e2e8f0;
+    }
+    .qr-info { color: #1e293b; }
+    .qr-info .qr-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #94a3b8;
+    }
+    .qr-info .qr-value {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #0b1120;
+    }
+    .share-link-card {
+        background: var(--hv-surface-2);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: var(--hv-radius-sm);
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        transition: var(--hv-transition);
+    }
+    .share-link-card:hover {
+        border-color: rgba(255,255,255,0.18);
+    }
+    .share-link-url {
+        background: var(--hv-bg-soft);
+        border: 1px solid var(--hv-border-subtle);
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.78rem;
+        color: var(--hv-primary);
+        word-break: break-all;
+        cursor: pointer;
+    }
+    .share-link-url:hover { background: rgba(var(--hv-primary-rgb), 0.05); }
+    .copy-toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--hv-primary);
+        color: #fff;
+        padding: 0.6rem 1.5rem;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        z-index: 9999;
+        opacity: 0;
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
+    .copy-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="hv-welcome">
+        <h2><i class="bi bi-activity me-2" style="font-size:1.4rem;color:var(--hv-primary);"></i>Health Summary</h2>
+        <p>Your complete health overview with automated insights, checkup reminders, emergency QR card, and secure record sharing.</p>
+    </div>
+
+    <!-- ===== SECTION 1: Health Summary Dashboard (Feature 2 & 5) ===== -->
+    
+    <!-- Quick Navigation Toolbar -->
+    <div class="hv-card p-3 mb-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <div style="font-weight: 700; font-size: 0.95rem; text-transform: uppercase; color: var(--hv-primary);">
+                <i class="bi bi-compass"></i> Dashboard Quick Navigation
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline" style="width: auto; padding: 0.45rem 1rem; font-size: 0.8rem;">
+                    <i class="bi bi-archive-fill me-1"></i> Access Records Vault
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="hv-btn hv-btn-outline" style="width: auto; padding: 0.45rem 1rem; font-size: 0.8rem;">
+                    <i class="bi bi-calendar-check-fill me-1"></i> Manage Appointments
+                </a>
+                <a href="{{ url_for('health_timeline') }}" class="hv-btn hv-btn-primary" style="width: auto; padding: 0.45rem 1.2rem; font-size: 0.8rem; background: var(--hv-bg-soft);">
+                    <i class="bi bi-clock-history me-1"></i> View Health Timeline
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Grid -->
+    <div class="row g-4 mb-4">
+        <!-- 1. Patient Information Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-person-card-flat text-info"></i> Patient Information
+                    </h5>
+                    <div class="hs-summary-card mb-3 d-flex align-items-center gap-3">
+                        <div class="hv-avatar" style="width:50px;height:50px;font-size:1.2rem;background:var(--hv-surface-2);color:var(--hv-primary);">
+                            {{ profile.full_name[0] | upper }}
+                        </div>
+                        <div>
+                            <div class="hs-summary-label">Full Name</div>
+                            <div class="hs-summary-value fw-bold text-white" style="font-size: 1.1rem;">{{ profile.full_name }}</div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Age</div>
+                                <div class="hs-summary-value">{{ profile.age or 'Not set' }} years</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Blood Group</div>
+                                <div class="hs-summary-value">
+                                    {% if profile.blood_group %}
+                                        <span class="text-danger"><i class="bi bi-droplet-fill me-1"></i>{{ profile.blood_group }}</span>
+                                    {% else %}
+                                        Not set
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Health Summary Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-heart-pulse-fill text-danger"></i> Clinical Summary
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Chronic Conditions</div>
+                                <div class="hs-summary-value text-white">{{ profile.chronic_condition or 'None recorded' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Known Allergies</div>
+                                <div class="hs-summary-value text-white text-truncate" title="{{ profile.allergies or '' }}">{{ profile.allergies or 'None recorded' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Last Blood Test</div>
+                                <div class="hs-summary-value">
+                                    {{ summary.latest_lab_date.strftime('%b %d, %Y') if summary.latest_lab_date else 'No tests yet' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="hs-summary-card">
+                                <div class="hs-summary-label">Last Doctor Visit</div>
+                                <div class="hs-summary-value text-truncate" title="Dr. {{ summary.last_visit_doctor or '' }}">
+                                    {% if summary.last_visit_date %}
+                                        {{ summary.last_visit_date.strftime('%b %d, %Y') }} <br><span class="small text-muted">Dr. {{ summary.last_visit_doctor }}</span>
+                                    {% else %}
+                                        No visits yet
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Upcoming Activities Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-calendar-check text-primary"></i> Upcoming Activities
+                    </h5>
+                    <div class="flex-grow-1">
+                        <!-- Upcoming Appointments -->
+                        <div class="mb-3">
+                            <div class="text-primary fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                <i class="bi bi-calendar-event me-1"></i>Next Appointment
+                            </div>
+                            {% if upcoming_appointments %}
+                                {% set next_appt = upcoming_appointments[0] %}
+                                <div class="p-2.5 rounded border border-primary border-opacity-10" style="background: rgba(var(--hv-primary-rgb), 0.03);">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="fw-bold">Dr. {{ next_appt.doctor_name or next_appt.doctor.full_name }}</div>
+                                        <span class="badge bg-primary text-white" style="font-size: 0.65rem;">{{ next_appt.appointment_date.strftime('%b %d at %I:%M %p') }}</span>
+                                    </div>
+                                    <div class="small text-muted mt-1">Reason: {{ next_appt.reason }}</div>
+                                </div>
+                            {% else %}
+                                <div class="small text-muted py-2 border-bottom border-secondary border-opacity-10">No upcoming appointments.</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Blood Test Reminders -->
+                        <div>
+                            <div class="text-danger fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                <i class="bi bi-droplet-fill me-1"></i>Upcoming Blood Tests
+                            </div>
+                            {% if blood_test_reminders %}
+                                {% set next_rem = blood_test_reminders[0] %}
+                                <div class="p-2.5 rounded border border-danger border-opacity-10" style="background: rgba(220, 53, 69, 0.03);">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="fw-bold">{{ next_rem.test_name }}</div>
+                                        <span class="badge bg-danger text-white" style="font-size: 0.65rem;">{{ next_rem.scheduled_date.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                    <div class="small text-muted mt-1">Status: {{ next_rem.status }}</div>
+                                </div>
+                            {% else %}
+                                <div class="small text-muted py-2">No active blood test reminders.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Recent Medical Records Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-4">
+                        <i class="bi bi-file-earmark-medical text-success"></i> Recent Medical Records
+                    </h5>
+                    
+                    <!-- Latest Prescription -->
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-secondary border-opacity-10" style="background: rgba(255,255,255,0.01);">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(34,197,94,0.1);color:#22c55e;flex-shrink:0;">
+                                <i class="bi bi-capsule"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">Latest Prescription</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 220px;" title="{{ latest_prescription.title if latest_prescription else 'None recorded' }}">
+                                    {{ latest_prescription.title if latest_prescription else 'None recorded' }}
+                                </div>
+                            </div>
+                        </div>
+                        {% if latest_prescription %}
+                            <a href="{{ url_for('view_record', record_id=latest_prescription.id) }}" class="hv-btn hv-btn-outline p-1 px-2.5" style="width: auto; font-size: 0.7rem;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Latest Lab Report -->
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-secondary border-opacity-10" style="background: rgba(255,255,255,0.01);">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(240,147,251,0.1);color:#f093fb;flex-shrink:0;">
+                                <i class="bi bi-flask"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">Latest Lab Report</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 220px;" title="{{ latest_lab.title if latest_lab else 'None recorded' }}">
+                                    {{ latest_lab.title if latest_lab else 'None recorded' }}
+                                </div>
+                            </div>
+                        </div>
+                        {% if latest_lab %}
+                            <a href="{{ url_for('view_record', record_id=latest_lab.id) }}" class="hv-btn hv-btn-outline p-1 px-2.5" style="width: auto; font-size: 0.7rem;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Latest Scan Report -->
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded border border-secondary border-opacity-10" style="background: rgba(255,255,255,0.01);">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(96,165,250,0.1);color:#60a5fa;flex-shrink:0;">
+                                <i class="bi bi-person-bounding-box"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">Latest Scan Report (MRI/CT/X-Ray)</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 220px;" title="{{ latest_scan.title if latest_scan else 'None recorded' }}">
+                                    {{ latest_scan.title if latest_scan else 'None recorded' }}
+                                </div>
+                            </div>
+                        </div>
+                        {% if latest_scan %}
+                            <a href="{{ url_for('view_record', record_id=latest_scan.id) }}" class="hv-btn hv-btn-outline p-1 px-2.5" style="width: auto; font-size: 0.7rem;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 2: Missing Checkup Predictor (Feature 3) ===== -->
+    <div class="hv-card mb-4">
+        <div class="card-body">
+            <h5 class="hv-section-title">
+                <i class="bi bi-exclamation-diamond-fill"></i> Missing Checkup Predictor
+            </h5>
+            {% if alerts %}
+                <div class="row g-3">
+                {% for alert in alerts %}
+                    <div class="col-md-6">
+                        <div class="hs-alert-card" style="background:{{ alert.bg }};border:1px solid {{ alert.color }}22;">
+                            <div class="hs-alert-icon" style="background:{{ alert.bg }};color:{{ alert.color }};">
+                                <i class="bi {{ alert.icon }}"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:700;font-size:0.95rem;color:{{ alert.color }};">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ alert.title }}
+                                </div>
+                                <div style="font-weight:600;font-size:0.9rem;margin-top:0.2rem;color:var(--hv-text);">
+                                    {{ alert.message }}
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--hv-text-muted);margin-top:0.3rem;">
+                                    {{ alert.detail }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                    <i class="bi bi-check-circle-fill" style="font-size:2.5rem;color:var(--hv-primary);"></i>
+                    <p class="mt-2 mb-0 fw-semibold" style="color:var(--hv-primary);">All checkups are up to date!</p>
+                    <p class="small text-muted mb-0">No missing checkups detected. Keep up the great work!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+ 
+    <!-- ===== SECTION 2.5: Scheduled Appointments & Active Reminders ===== -->
+    <div class="row g-4 mb-4">
+        <!-- Scheduled Appointments Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-3">
+                        <i class="bi bi-calendar-event text-primary"></i> Scheduled Appointments
+                    </h5>
+                    {% if upcoming_appointments %}
+                        <div class="list-group list-group-flush" style="background: transparent;">
+                            {% for appt in upcoming_appointments %}
+                                <div class="list-group-item px-0 py-3 border-0 border-bottom border-secondary border-opacity-25" style="background: transparent; color: var(--hv-text);">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="hv-avatar" style="width:40px;height:40px;font-size:0.9rem;background:var(--hv-surface-2);">
+                                                {{ appt.doctor.full_name[0] | upper }}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">Dr. {{ appt.doctor.full_name }}</h6>
+                                                <p class="mb-0 text-muted small">{{ appt.doctor.specialization }} • {{ appt.doctor.hospital_name or 'General Hospital' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="d-block fw-bold text-primary" style="font-size: 0.85rem;">{{ appt.appointment_date.strftime('%b %d, %Y') }}</span>
+                                            <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ appt.appointment_date.strftime('%I:%M %p') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 text-muted small ps-5">
+                                        <span class="fw-semibold text-white">Reason:</span> {{ appt.reason }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-calendar-x" style="font-size:2rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0 small">No upcoming appointments scheduled.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Test Reminders Card -->
+        <div class="col-lg-6">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title mb-3">
+                        <i class="bi bi-droplet text-danger"></i> Blood Test Reminders
+                    </h5>
+                    {% set overdue_tests = blood_test_reminders | selectattr("status", "equalto", "Overdue") | list %}
+                    {% set due_soon_tests = blood_test_reminders | selectattr("status", "equalto", "Due Soon") | list %}
+                    {% set upcoming_tests = blood_test_reminders | selectattr("status", "equalto", "Upcoming") | list %}
+
+                    {% if blood_test_reminders %}
+                        <div class="list-group list-group-flush" style="background: transparent; max-height: 400px; overflow-y: auto;">
+                            
+                            <!-- Overdue Tests -->
+                            {% if overdue_tests %}
+                                <div class="mb-3">
+                                    <div class="text-danger fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-exclamation-octagon-fill me-1"></i>Overdue Tests
+                                    </div>
+                                    {% for rem in overdue_tests %}
+                                        <div class="list-group-item px-0 py-2 border-0 border-bottom border-secondary border-opacity-10 d-flex align-items-center justify-content-between" style="background: transparent; color: var(--hv-text);">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(220,53,69,0.1);color:#dc3545;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">{{ rem.test_name }}</h6>
+                                                    <p class="mb-0 text-muted small">Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-danger text-white px-2.5 py-1" style="font-size: 0.72rem; border-radius: 20px;"><i class="bi bi-exclamation-octagon-fill me-1"></i>Overdue</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Due Soon Tests -->
+                            {% if due_soon_tests %}
+                                <div class="mb-3">
+                                    <div class="text-warning fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Due Soon Tests
+                                    </div>
+                                    {% for rem in due_soon_tests %}
+                                        <div class="list-group-item px-0 py-2 border-0 border-bottom border-secondary border-opacity-10 d-flex align-items-center justify-content-between" style="background: transparent; color: var(--hv-text);">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,193,7,0.1);color:#ffc107;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">{{ rem.test_name }}</h6>
+                                                    <p class="mb-0 text-muted small">Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-warning text-dark px-2.5 py-1" style="font-size: 0.72rem; border-radius: 20px;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Due Soon</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Upcoming Tests -->
+                            {% if upcoming_tests %}
+                                <div class="mb-3">
+                                    <div class="text-info fw-bold small mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-clock-history me-1"></i>Upcoming Tests
+                                    </div>
+                                    {% for rem in upcoming_tests %}
+                                        <div class="list-group-item px-0 py-2 border-0 border-bottom border-secondary border-opacity-10 d-flex align-items-center justify-content-between" style="background: transparent; color: var(--hv-text);">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(13,202,240,0.1);color:#0dcaf0;flex-shrink:0;">
+                                                    <i class="bi bi-droplet-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">{{ rem.test_name }}</h6>
+                                                    <p class="mb-0 text-muted small">Next Test: {{ rem.scheduled_date.strftime('%b %d, %Y') }}</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-info text-dark px-2.5 py-1" style="font-size: 0.72rem; border-radius: 20px;"><i class="bi bi-clock-history me-1"></i>Upcoming</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                            <i class="bi bi-bell-slash" style="font-size:2rem;opacity:0.35;"></i>
+                            <p class="mt-2 mb-0 small">No active blood test reminders.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <div class="row g-4">
+        <!-- ===== SECTION 3: Emergency Health QR Card (Feature 4) ===== -->
+        <div class="col-lg-5">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-qr-code-scan"></i> Emergency Health QR Card
+                    </h5>
+                    <p class="text-muted small mb-3">Scan this QR code to instantly access emergency health information.</p>
+
+                    <div class="qr-card-container mb-3">
+                        <img src="data:image/png;base64,{{ qr_code }}" alt="Emergency Health QR Code" style="margin-bottom:1rem;">
+                        <div class="qr-info">
+                            <div class="mb-2">
+                                <div class="qr-label">Patient Name</div>
+                                <div class="qr-value">{{ qr_data.name }}</div>
+                            </div>
+                            <div class="d-flex gap-4 justify-content-center mb-2">
+                                <div>
+                                    <div class="qr-label">Blood Group</div>
+                                    <div class="qr-value">
+                                        {% if qr_data.blood_group != 'Not set' %}
+                                            <span style="background:rgba(239,68,68,0.1);color:#ef4444;padding:0.15rem 0.5rem;border-radius:4px;">
+                                                <i class="bi bi-droplet-fill me-1"></i>{{ qr_data.blood_group }}
+                                            </span>
+                                        {% else %}
+                                            {{ qr_data.blood_group }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="qr-label">Emergency Contact</div>
+                                    <div class="qr-value">{{ qr_data.emergency_contact }}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="qr-label">Known Conditions</div>
+                                <div class="qr-value" style="font-size:0.82rem;">{{ qr_data.known_conditions[:100] }}{{ '...' if qr_data.known_conditions|length > 100 else '' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <a href="{{ url_for('qr_card') }}" class="hv-btn hv-btn-outline" style="width:auto;padding:0.45rem 1.2rem;font-size:0.82rem;">
+                            <i class="bi bi-printer"></i> Print QR Card
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 4: Temporary Record Sharing (Feature 5) ===== -->
+        <div class="col-lg-7">
+            <div class="hv-card h-100">
+                <div class="card-body">
+                    <h5 class="hv-section-title">
+                        <i class="bi bi-share-fill"></i> Temporary Record Sharing
+                    </h5>
+                    <p class="text-muted small mb-3">Generate secure temporary links to share your medical records. Links automatically expire after the selected time.</p>
+
+                    <!-- Generate New Link Form -->
+                    <form action="{{ url_for('generate_share_link') }}" method="POST" class="d-flex gap-2 align-items-end mb-4 flex-wrap">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="flex-grow-1">
+                            <label class="hv-form-group mb-0" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--hv-text-muted);margin-bottom:0.35rem;display:block;">
+                                <i class="bi bi-clock me-1"></i>Link Expiry Duration
+                            </label>
+                            <select name="expiry" class="hv-input" style="max-width:260px;">
+                                <option value="24">24 Hours</option>
+                                <option value="48">48 Hours</option>
+                                <option value="168">7 Days</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="hv-btn hv-btn-primary" style="width:auto;padding:0.7rem 1.5rem;">
+                            <i class="bi bi-link-45deg"></i> Generate Link
+                        </button>
+                    </form>
+
+                    <!-- Active Shared Links -->
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--hv-text-muted);">
+                                Active Sharing Links
+                            </span>
+                            {% if active_links %}
+                            <span style="font-size:0.68rem;font-weight:700;padding:0.15rem 0.55rem;border-radius:20px;background:rgba(var(--hv-primary-rgb),0.12);color:var(--hv-primary);">
+                                {{ active_links|length }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        {% if active_links %}
+                            {% for link in active_links %}
+                            <div class="share-link-card">
+                                <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-link-45deg" style="color:var(--hv-primary);font-size:1.1rem;"></i>
+                                        <span style="font-size:0.82rem;font-weight:600;">Share Link #{{ loop.index }}</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% set hours_left = link.hours_remaining %}
+                                        <span style="font-size:0.72rem;font-weight:600;padding:0.2rem 0.55rem;border-radius:4px;background:rgba(251,191,36,0.12);color:#fbbf24;">
+                                            <i class="bi bi-hourglass-split me-1"></i>
+                                            {% if hours_left > 24 %}
+                                                {{ (hours_left / 24) | round(1) }} days left
+                                            {% else %}
+                                                {{ hours_left }} hours left
+                                            {% endif %}
+                                        </span>
+                                        <form action="{{ url_for('revoke_share_link', link_id=link.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="hv-btn hv-btn-danger hv-btn-sm" style="padding:0.2rem 0.55rem;font-size:0.7rem;" title="Revoke">
+                                                <i class="bi bi-x-lg"></i> Revoke
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="share-link-url" onclick="copyLink(this)" title="Click to copy">
+                                    {{ request.host_url }}shared/{{ link.token }}
+                                </div>
+                                <div class="mt-2 d-flex justify-content-between" style="font-size:0.72rem;color:var(--hv-text-muted);">
+                                    <span><i class="bi bi-calendar3 me-1"></i>Created: {{ link.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+                                    <span><i class="bi bi-clock me-1"></i>Expires: {{ link.expires_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4" style="color:var(--hv-text-muted);">
+                                <i class="bi bi-shield-lock" style="font-size:2rem;opacity:0.4;"></i>
+                                <p class="mt-2 mb-0 small">No active sharing links. Generate one above to share your records securely.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Copy Toast -->
+<div class="copy-toast" id="copyToast">
+    <i class="bi bi-check-circle-fill me-1"></i> Link copied to clipboard!
+</div>
+
+<script>
+function copyLink(el) {
+    const text = el.textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    });
+}
+</script>
+{% endblock %}

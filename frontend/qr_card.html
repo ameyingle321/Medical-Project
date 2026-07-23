@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Emergency Health QR Card{% endblock %}
+
+{% block content %}
+<style>
+    .qr-print-card {
+        background: #ffffff;
+        border-radius: var(--hv-radius);
+        max-width: 500px;
+        margin: 0 auto;
+        overflow: hidden;
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+    }
+    .qr-print-header {
+        background: linear-gradient(135deg, #00c9a7 0%, #0d6efd 100%);
+        padding: 1.5rem 2rem;
+        text-align: center;
+        color: #fff;
+    }
+    .qr-print-header h3 {
+        font-weight: 800;
+        margin: 0;
+        font-size: 1.15rem;
+    }
+    .qr-print-header p {
+        margin: 0.25rem 0 0;
+        font-size: 0.78rem;
+        opacity: 0.85;
+    }
+    .qr-print-body {
+        padding: 2rem;
+        text-align: center;
+        color: #0b1120;
+    }
+    .qr-print-body img {
+        width: 220px;
+        height: 220px;
+        border: 4px solid #e2e8f0;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+    }
+    .qr-detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+    }
+    .qr-detail-row:last-child { border-bottom: none; }
+    .qr-detail-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #94a3b8;
+    }
+    .qr-detail-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0b1120;
+        text-align: right;
+        max-width: 250px;
+    }
+    .qr-print-footer {
+        background: #f8fafc;
+        padding: 0.85rem 2rem;
+        text-align: center;
+        font-size: 0.72rem;
+        color: #94a3b8;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    @media print {
+        body, body::before { background: #fff !important; }
+        .hv-navbar, .hv-footer, .no-print { display: none !important; }
+        .qr-print-card { box-shadow: none; border: 2px solid #e2e8f0; }
+        .hv-page { z-index: auto; }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Back Link -->
+            <div class="no-print mb-4">
+                <a href="{{ url_for('health_summary_page') }}" class="hv-btn hv-btn-outline" style="padding:0.4rem 1rem;font-size:0.85rem;">
+                    <i class="bi bi-arrow-left"></i> Back to Health Summary
+                </a>
+            </div>
+
+            <!-- QR Card -->
+            <div class="qr-print-card">
+                <div class="qr-print-header">
+                    <h3><i class="bi bi-heart-pulse-fill me-2"></i>Emergency Health Card</h3>
+                    <p>HealthVault — Digital Healthcare System</p>
+                </div>
+                <div class="qr-print-body">
+                    <img src="data:image/png;base64,{{ qr_code }}" alt="Emergency Health QR Code">
+
+                    <div class="qr-detail-row">
+                        <span class="qr-detail-label"><i class="bi bi-person-fill me-1"></i>Patient Name</span>
+                        <span class="qr-detail-value">{{ qr_data.name }}</span>
+                    </div>
+                    <div class="qr-detail-row">
+                        <span class="qr-detail-label"><i class="bi bi-droplet-fill me-1"></i>Blood Group</span>
+                        <span class="qr-detail-value">
+                            {% if qr_data.blood_group != 'Not set' %}
+                                <span style="background:#fef2f2;color:#ef4444;padding:0.15rem 0.55rem;border-radius:4px;font-weight:700;">
+                                    {{ qr_data.blood_group }}
+                                </span>
+                            {% else %}
+                                {{ qr_data.blood_group }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="qr-detail-row">
+                        <span class="qr-detail-label"><i class="bi bi-telephone-fill me-1"></i>Emergency Contact</span>
+                        <span class="qr-detail-value">{{ qr_data.emergency_contact }}</span>
+                    </div>
+                    <div class="qr-detail-row">
+                        <span class="qr-detail-label"><i class="bi bi-bandaid-fill me-1"></i>Known Conditions</span>
+                        <span class="qr-detail-value" style="font-size:0.82rem;">{{ qr_data.known_conditions[:150] }}{{ '...' if qr_data.known_conditions|length > 150 else '' }}</span>
+                    </div>
+                </div>
+                <div class="qr-print-footer">
+                    <i class="bi bi-info-circle me-1"></i>Scan the QR code above with any smartphone camera to view emergency health data.
+                </div>
+            </div>
+
+            <!-- Print Button -->
+            <div class="text-center mt-4 no-print">
+                <button onclick="window.print()" class="hv-btn hv-btn-primary" style="width:auto;padding:0.7rem 2rem;">
+                    <i class="bi bi-printer-fill"></i> Print QR Card
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+*.pyc
+__pycache__/
+instance/
+uploads/*
+!uploads/f90de30e3f224547811b36d935fd557e.pdf
+.env
+.vercel/

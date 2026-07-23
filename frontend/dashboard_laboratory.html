@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Laboratory Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Banner -->
+    <div class="hv-welcome">
+        <h2><i class="bi bi-eyedropper me-2" style="font-size:1.4rem;color:var(--hv-primary);"></i>Lab Panel — {{ current_user.full_name }}</h2>
+        <p>Access patient records, manage laboratory tests, and upload diagnostic results from your unified lab console.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="hv-card hv-stat">
+                <div class="hv-stat-icon pink"><i class="bi bi-people-fill"></i></div>
+                <h3>{{ patients|length }}</h3>
+                <p>Total Patients</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="hv-card hv-stat">
+                <div class="hv-stat-icon teal"><i class="bi bi-check2-circle"></i></div>
+                <h3>{{ reports_count }}</h3>
+                <p>Tests Completed</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="hv-card hv-stat">
+                <div class="hv-stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+                <h3>0</h3>
+                <p>Pending Tests</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="hv-card hv-stat">
+                <div class="hv-stat-icon blue"><i class="bi bi-graph-up-arrow"></i></div>
+                <h3>{{ reports_count }}</h3>
+                <p>Reports Generated</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Records -->
+    <div class="hv-card">
+        <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <h5 class="hv-section-title mb-0">
+                        <i class="bi bi-journal-medical"></i> Patient Records
+                    </h5>
+                    <span class="hv-role-badge laboratory" style="font-size:0.7rem;">
+                        {{ patients|length }} record{{ 's' if patients|length != 1 else '' }}
+                    </span>
+                </div>
+                
+                <form method="GET" action="{{ url_for('dashboard') }}" class="d-flex gap-2" style="width: 100%; max-width: 450px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="position-relative flex-grow-1">
+                        <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                        <input type="text" name="search" class="hv-input ps-5 w-100" placeholder="Search by Patient ID or Name..." value="{{ search_query }}">
+                    </div>
+                    <button type="submit" class="hv-btn hv-btn-primary" style="width: auto; padding: 0.5rem 1.25rem;">Search</button>
+                    {% if search_query %}
+                        <a href="{{ url_for('dashboard') }}" class="hv-btn hv-btn-outline" style="width: auto; padding: 0.5rem 1rem;">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            {% if patients %}
+            <div class="table-responsive">
+                <table class="hv-table" id="labPatientsTable">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        {% set colors = ['#f093fb','#fbbf24','#60a5fa','#00c9a7','#f5576c','#667eea'] %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="hv-avatar" style="background:{{ colors[loop.index0 % colors|length] }};">
+                                        {{ patient.full_name[0] | upper }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:600;">{{ patient.full_name }}</div>
+                                        <div style="font-size:0.75rem;color:var(--hv-text-muted);">ID: #{{ patient.id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.created_at.strftime('%b %d, %Y') if patient.created_at else 'N/A' }}</td>
+                            <td style="text-align:right;">
+                                {% if patient.access_control and patient.access_control.status == 'granted' %}
+                                    <a href="{{ url_for('view_patient', patient_id=patient.id) }}" class="hv-btn hv-btn-outline hv-btn-sm">
+                                        <i class="bi bi-eye-fill"></i> View Profile
+                                    </a>
+                                {% elif patient.access_control and patient.access_control.status == 'pending' %}
+                                    <button class="hv-btn hv-btn-outline hv-btn-sm" style="opacity:0.6;cursor:not-allowed;" disabled>
+                                        <i class="bi bi-clock-history"></i> Pending Approval
+                                    </button>
+                                {% else %}
+                                    <form action="{{ url_for('request_access', patient_id=patient.id) }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="hv-btn hv-btn-primary hv-btn-sm" style="width:auto;">
+                                            <i class="bi bi-shield-lock-fill"></i> Request Access
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5" style="color:var(--hv-text-muted);">
+                <i class="bi bi-inbox" style="font-size:3rem;opacity:0.3;"></i>
+                <p class="mt-2 mb-0">No patients registered yet.</p>
+                <a href="javascript:location.reload()" class="hv-btn hv-btn-primary mt-3" style="font-size:0.85rem;padding:0.45rem 1rem;">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

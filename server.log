@@ -1,0 +1,62 @@
+ * Database tables verified/created successfully.
+ * Database initialized successfully.
+ * Upload folder: D:\IEEE zip file\uploads
+ * Serving Flask app 'app'
+ * Debug mode: on
+2026-06-27 18:22:07,569 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.46:5000
+2026-06-27 18:22:07,569 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-27 18:22:07,570 [INFO] werkzeug:  * Restarting with stat
+2026-06-27 18:22:09,306 [WARNING] werkzeug:  * Debugger is active!
+2026-06-27 18:22:09,310 [INFO] werkzeug:  * Debugger PIN: 139-885-398
+2026-06-27 18:22:28,448 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "[32mGET / HTTP/1.1[0m" 302 -
+2026-06-27 18:22:28,510 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "GET /login HTTP/1.1" 200 -
+2026-06-27 18:22:28,558 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "GET /register HTTP/1.1" 200 -
+2026-06-27 18:22:28,601 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "[33mGET /does-not-exist HTTP/1.1[0m" 404 -
+2026-06-27 18:22:28,664 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "GET /static/css/theme.css HTTP/1.1" 200 -
+2026-06-27 18:22:28,703 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:28] "GET /static/js/theme.js HTTP/1.1" 200 -
+2026-06-27 18:22:45,574 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:22:45] "[33mGET /does-not-exist HTTP/1.1[0m" 404 -
+2026-06-27 18:24:52,222 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[32mGET / HTTP/1.1[0m" 302 -
+2026-06-27 18:24:52,262 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "GET /login HTTP/1.1" 200 -
+2026-06-27 18:24:52,304 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "GET /register HTTP/1.1" 200 -
+2026-06-27 18:24:52,344 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[33mGET /does-not-exist HTTP/1.1[0m" 404 -
+2026-06-27 18:24:52,383 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[32mGET /patient/1 HTTP/1.1[0m" 302 -
+2026-06-27 18:24:52,437 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "GET /static/css/theme.css HTTP/1.1" 200 -
+2026-06-27 18:24:52,478 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "GET /static/js/theme.js HTTP/1.1" 200 -
+2026-06-27 18:24:52,529 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "HEAD /login HTTP/1.1" 200 -
+2026-06-27 18:24:52,596 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,596 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,637 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,638 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,679 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,679 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,718 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,720 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,762 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,762 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,801 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,801 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,840 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,841 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:24:52,881 [INFO] flask_wtf.csrf: The CSRF token is missing.
+2026-06-27 18:24:52,882 [INFO] werkzeug: 127.0.0.1 - - [27/Jun/2026 18:24:52] "[31m[1mPOST /login HTTP/1.1[0m" 400 -
+2026-06-27 18:25:22,056 [INFO] werkzeug:  * Detected change in 'D:\\IEEE zip file\\utils\\audit.py', reloading
+ * Database tables verified/created successfully.
+ * Database initialized successfully.
+ * Upload folder: D:\IEEE zip file\uploads
+2026-06-27 18:25:22,389 [INFO] werkzeug:  * Restarting with stat
+2026-06-27 18:25:24,336 [WARNING] werkzeug:  * Debugger is active!
+2026-06-27 18:25:24,341 [INFO] werkzeug:  * Debugger PIN: 139-885-398
+2026-06-28 17:20:06,868 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:06] "[32mGET /dashboard HTTP/1.1[0m" 302 -
+2026-06-28 17:20:07,315 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:07] "GET /login?next=/dashboard HTTP/1.1" 200 -
+2026-06-28 17:20:10,131 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:10] "GET /login HTTP/1.1" 200 -
+2026-06-28 17:20:10,406 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:10] "GET /static/css/theme.css HTTP/1.1" 200 -
+2026-06-28 17:20:10,447 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:10] "GET /static/js/theme.js HTTP/1.1" 200 -
+2026-06-28 17:20:50,941 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:50] "GET /login HTTP/1.1" 200 -
+2026-06-28 17:20:51,013 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:51] "[36mGET /static/css/theme.css HTTP/1.1[0m" 304 -
+2026-06-28 17:20:51,014 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:51] "[36mGET /static/js/theme.js HTTP/1.1[0m" 304 -
+2026-06-28 17:20:54,629 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:54] "GET /login HTTP/1.1" 200 -
+2026-06-28 17:20:54,742 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:54] "[36mGET /static/css/theme.css HTTP/1.1[0m" 304 -
+2026-06-28 17:20:54,756 [INFO] werkzeug: 127.0.0.1 - - [28/Jun/2026 17:20:54] "[36mGET /static/js/theme.js HTTP/1.1[0m" 304 -

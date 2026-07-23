@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<button type="button" id="theme-toggle" class="hv-theme-toggle hv-theme-toggle-fixed" aria-label="Toggle theme">
+    <i class="bi bi-moon-fill"></i>
+</button>
+
+<div class="hv-auth-wrapper">
+    <!-- Healthcare-themed line-art illustration -->
+    <svg class="hv-auth-illustration" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Long horizontal ECG line spanning the bottom -->
+        <path d="M 0 270 L 150 270 L 165 260 L 180 285 L 195 245 L 210 270 L 380 270 L 395 260 L 410 285 L 425 245 L 440 270 L 620 270 L 635 260 L 650 285 L 665 245 L 680 270 L 880 270 L 895 260 L 910 285 L 925 245 L 940 270 L 1200 270"
+              fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.28"/>
+
+        <!-- Decorative dots scattered -->
+        <circle cx="80" cy="40" r="3" fill="currentColor" opacity="0.5"/>
+        <circle cx="280" cy="60" r="2" fill="currentColor" opacity="0.4"/>
+        <circle cx="480" cy="35" r="2.5" fill="currentColor" opacity="0.45"/>
+        <circle cx="720" cy="55" r="3" fill="currentColor" opacity="0.5"/>
+        <circle cx="950" cy="40" r="2" fill="currentColor" opacity="0.4"/>
+        <circle cx="1120" cy="65" r="2.5" fill="currentColor" opacity="0.45"/>
+
+        <!-- Cloud (left) -->
+        <g transform="translate(140, 30)" opacity="0.22">
+            <path d="M 0 18 Q 0 8, 15 8 Q 20 -2, 35 3 Q 50 -2, 55 13 Q 70 18, 55 28 L 5 28 Q -10 28, 0 18 Z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        </g>
+
+        <!-- Cloud (right) -->
+        <g transform="translate(820, 15)" opacity="0.22">
+            <path d="M 0 18 Q 0 8, 15 8 Q 20 -2, 35 3 Q 50 -2, 55 13 Q 70 18, 55 28 L 5 28 Q -10 28, 0 18 Z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        </g>
+
+        <!-- Hospital 1 (small, left) -->
+        <g transform="translate(40, 165)" opacity="0.32">
+            <rect x="0" y="40" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="35" y="20" width="10" height="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="37" y="0" width="6" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="30" y="7" width="20" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="10" y="55" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="34" y="55" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="58" y="55" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="10" y="80" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="34" y="80" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="58" y="80" width="12" height="15" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="32" y="100" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+        </g>
+
+        <!-- Stethoscope (center-left) -->
+        <g transform="translate(320, 80)" opacity="0.32">
+            <path d="M 0 0 L 0 50 Q 0 70, 20 70 L 30 70" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M 60 0 L 60 50 Q 60 70, 40 70 L 30 70" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="30" y1="70" x2="30" y2="115" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="30" cy="125" r="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="30" cy="125" r="6" fill="none" stroke="currentColor" stroke-width="1"/>
+        </g>
+
+        <!-- Hospital 2 (large, center) -->
+        <g transform="translate(510, 110)" opacity="0.34">
+            <rect x="0" y="40" width="140" height="115" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="65" y="20" width="10" height="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="66" y="-10" width="8" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="58" y="-2" width="24" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="0" y1="65" x2="140" y2="65" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="15" y="80" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="42" y="80" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="82" y="80" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="109" y="80" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="15" y="110" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="42" y="110" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="82" y="110" width="16" height="20" fill="none" currentColor" stroke="currentColor" stroke-width="1"/>
+            <rect x="109" y="110" width="16" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="58" y="125" width="24" height="30" fill="none" stroke="currentColor" stroke-width="1"/>
+        </g>
+
+        <!-- Heart with ECG (right of center) -->
+        <g transform="translate(740, 90)" opacity="0.32">
+            <path d="M 25 22 C 25 5, 5 5, 5 22 C 5 35, 25 50, 25 60 C 25 50, 45 35, 45 22 C 45 5, 25 5, 25 22 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M 8 30 L 15 30 L 18 22 L 23 38 L 27 25 L 42 25" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        </g>
+
+        <!-- Hospital 3 (small, right) -->
+        <g transform="translate(1020, 175)" opacity="0.32">
+            <rect x="0" y="40" width="70" height="70" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="30" y="25" width="10" height="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="32" y="10" width="6" height="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="27" y="15" width="16" height="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="10" y="55" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="29" y="55" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="48" y="55" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="29" y="80" width="12" height="20" fill="none" stroke="currentColor" stroke-width="1"/>
+        </g>
+
+        <!-- Pills scattered -->
+        <g transform="translate(220, 220) rotate(-15)" opacity="0.32">
+            <rect x="0" y="0" width="50" height="16" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="25" y1="0" x2="25" y2="16" stroke="currentColor" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(860, 230) rotate(10)" opacity="0.32">
+            <rect x="0" y="0" width="50" height="16" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="25" y1="0" x2="25" y2="16" stroke="currentColor" stroke-width="1.5"/>
+        </g>
+
+        <!-- Plus signs (medical crosses) -->
+        <g transform="translate(440, 145)" opacity="0.4">
+            <rect x="3" y="0" width="4" height="14" fill="currentColor"/>
+            <rect x="-2" y="3" width="14" height="4" fill="currentColor"/>
+        </g>
+        <g transform="translate(960, 100)" opacity="0.4">
+            <rect x="3" y="0" width="4" height="14" fill="currentColor"/>
+            <rect x="-2" y="3" width="14" height="4" fill="currentColor"/>
+        </g>
+    </svg>
+
+    <div class="hv-auth-card">
+        <div class="hv-auth-header">
+            <div style="font-size:1.75rem;margin-bottom:0.6rem;color:var(--hv-primary);">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h1>Create Account</h1>
+            <p>Join HealthVault today</p>
+        </div>
+        <div class="hv-auth-body">
+            <form method="POST" action="{{ url_for('register') }}" id="registerForm" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="hv-form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="hv-input {% if errors and errors.full_name %}is-invalid{% endif %}" placeholder="John Doe" value="{{ form_data.full_name if form_data else '' }}" required>
+                    {% if errors and errors.full_name %}<div class="invalid-feedback">{{ errors.full_name }}</div>{% endif %}
+                </div>
+                <div class="hv-form-group">
+                    <label for="reg_email">Email Address</label>
+                    <input type="email" id="reg_email" name="email" class="hv-input {% if errors and errors.email %}is-invalid{% endif %}" placeholder="you@example.com" value="{{ form_data.email if form_data else '' }}" required>
+                    {% if errors and errors.email %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+                </div>
+                <div class="hv-form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role" class="hv-input" required>
+                        <option value="patient" {% if form_data and form_data.role == 'patient' %}selected{% endif %}>Patient</option>
+                        <option value="doctor" {% if form_data and form_data.role == 'doctor' %}selected{% endif %}>Doctor</option>
+                        <option value="laboratory" {% if form_data and form_data.role == 'laboratory' %}selected{% endif %}>Laboratory</option>
+                    </select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="hv-form-group">
+                            <label for="reg_password">Password</label>
+                            <input type="password" id="reg_password" name="password" class="hv-input {% if errors and errors.password %}is-invalid{% endif %}" placeholder="Min. 12 chars" required minlength="12" aria-describedby="password-hint">
+                            <small id="password-hint" style="color:var(--hv-text-muted);font-size:0.75rem;">12+ chars, mixed case, digit & special.</small>
+                            {% if errors and errors.password %}<div class="invalid-feedback">{{ errors.password }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hv-form-group">
+                            <label for="confirm_password">Confirm</label>
+                            <input type="password" id="confirm_password" name="confirm_password" class="hv-input {% if errors and errors.confirm_password %}is-invalid{% endif %}" placeholder="Re-enter" required minlength="12">
+                            {% if errors and errors.confirm_password %}<div class="invalid-feedback">{{ errors.confirm_password }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="hv-btn hv-btn-primary" id="registerBtn" data-loading-text="Creating account…">
+                    Create Account
+                </button>
+            </form>
+            <div class="text-center mt-4" style="font-size:0.875rem;">
+                <span style="color:var(--hv-text-muted);">Already have an account?</span>
+                <a href="{{ url_for('login') }}" style="color:var(--hv-primary);font-weight:500;text-decoration:none;margin-left:0.25rem;">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

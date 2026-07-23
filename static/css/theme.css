@@ -1,0 +1,756 @@
+
+        /* ===========================================================
+           DESIGN TOKENS — Light (default) + Dark overrides
+           All components below use var(--hv-*); flipping data-theme on
+           <html> swaps the entire palette instantly.
+           =========================================================== */
+        :root {
+            --hv-primary: #DE2A45;
+            --hv-primary-rgb: 222, 42, 69;
+            --hv-primary-strong: #B8203A;
+            --hv-primary-soft: #FFF0F2;
+
+            --hv-bg: #FFFFFF;
+            --hv-bg-soft: #F5F5F7;
+            --hv-surface: #FFFFFF;
+            --hv-surface-2: #F5F5F7;
+
+            --hv-border: #D2D2D7;
+            --hv-border-subtle: #E8E8ED;
+
+            --hv-text: #1D1D1F;
+            --hv-text-body: #6E6E73;
+            --hv-text-muted: #86868B;
+
+            --hv-shadow-color: rgba(0, 0, 0, 0.04);
+            --hv-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+            --hv-shadow-sm: 0 2px 4px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+            --hv-shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+            --hv-shadow-lg: 0 12px 20px -4px rgb(0 0 0 / 0.08), 0 4px 8px -4px rgb(0 0 0 / 0.04);
+
+            --hv-radius: 16px;
+            --hv-radius-sm: 10px;
+            --hv-transition: 150ms ease;
+
+            /* Accent palette for timeline dots / category highlights.
+               Bright enough to read on both surfaces. */
+            --hv-accent-blue: #0A6CF1;
+            --hv-accent-pink: #E8488E;
+            --hv-accent-purple: #AF52DE;
+            --hv-accent-green: #248A3D;
+            --hv-accent-amber: #C93400;
+            --hv-accent-red: #D70015;
+
+            /* Alert palette (light) */
+            --hv-success-bg: #F0FFF4;
+            --hv-success-text: #1B6830;
+            --hv-success-border: #C5E8D2;
+            --hv-danger-bg: #FFF2F2;
+            --hv-danger-text: #D70015;
+            --hv-danger-border: #FFD1CE;
+            --hv-warning-bg: #FFF9E6;
+            --hv-warning-text: #C93400;
+            --hv-warning-border: #FFDEA8;
+            --hv-info-bg: #FFF0F2;
+            --hv-info-text: #B8203A;
+            --hv-info-border: #FFBCC6;
+        }
+
+        :root[data-theme="dark"] {
+            --hv-primary: #FF6B7F;
+            --hv-primary-rgb: 255, 107, 127;
+            --hv-primary-strong: #FF8FA0;
+            --hv-primary-soft: #3D0A14;
+
+            --hv-bg: #000000;
+            --hv-bg-soft: #1D1D1F;
+            --hv-surface: #1D1D1F;
+            --hv-surface-2: #2D2D2D;
+
+            --hv-border: #3A3A3C;
+            --hv-border-subtle: #2D2D2D;
+
+            --hv-text: #F5F5F7;
+            --hv-text-body: #A1A1A6;
+            --hv-text-muted: #86868B;
+
+            --hv-shadow-color: rgba(0, 0, 0, 0.4);
+            --hv-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --hv-shadow-sm: 0 2px 4px 0 rgb(0 0 0 / 0.4);
+            --hv-shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.5);
+            --hv-shadow-lg: 0 12px 20px -4px rgb(0 0 0 / 0.5);
+
+            /* Brighter accents for dark mode legibility */
+            --hv-accent-blue: #64AEFF;
+            --hv-accent-pink: #FF6B8A;
+            --hv-accent-purple: #D4A3F7;
+            --hv-accent-green: #4CD07A;
+            --hv-accent-amber: #FFB340;
+            --hv-accent-red: #FF6961;
+
+            --hv-success-bg: #002A1A;
+            --hv-success-text: #30D158;
+            --hv-success-border: #004D31;
+            --hv-danger-bg: #3D0A0A;
+            --hv-danger-text: #FF6961;
+            --hv-danger-border: #6B1412;
+            --hv-warning-bg: #3D2800;
+            --hv-warning-text: #FFB340;
+            --hv-warning-border: #5C3D00;
+            --hv-info-bg: #3D0A14;
+            --hv-info-text: #FFBCC6;
+            --hv-info-border: #7A1527;
+        }
+
+        /* Smooth color transitions when theme flips */
+        html, body, .hv-card, .hv-input, .hv-btn, .hv-navbar,
+        .hv-table thead th, .hv-table tbody td, .hv-welcome,
+        .hv-stat, .hv-dropzone, .alert, .modal-content {
+            transition: background-color var(--hv-transition),
+                        border-color var(--hv-transition),
+                        color var(--hv-transition);
+        }
+
+        /* ===== GLOBAL ===== */
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--hv-bg);
+            color: var(--hv-text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== NAVBAR ===== */
+        .hv-navbar {
+            background: color-mix(in srgb, var(--hv-bg) 85%, transparent);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--hv-border-subtle);
+            padding: 0.65rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+        }
+
+        .hv-brand {
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: -0.3px;
+            color: var(--hv-text);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .hv-brand i { font-size: 1.3rem; color: var(--hv-primary); }
+
+        .hv-navbar .nav-link {
+            color: var(--hv-text-body);
+            font-weight: 500;
+            font-size: 0.875rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+            transition: color var(--hv-transition), background var(--hv-transition);
+            text-decoration: none;
+        }
+        .hv-navbar .nav-link:hover { color: var(--hv-text); }
+        .hv-navbar .nav-link.active { color: var(--hv-text); background: var(--hv-bg-soft); }
+
+        .hv-navbar .btn-logout {
+            background: transparent;
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-border);
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            transition: color var(--hv-transition), border-color var(--hv-transition), background var(--hv-transition);
+            text-decoration: none;
+        }
+        .hv-navbar .btn-logout:hover { color: var(--hv-text); border-color: var(--hv-text-body); background: var(--hv-bg-soft); }
+
+        /* Theme toggle button — sits in the navbar, same pill aesthetic */
+        .hv-theme-toggle {
+            background: transparent;
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-border);
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: color var(--hv-transition), border-color var(--hv-transition), background var(--hv-transition), transform var(--hv-transition);
+        }
+        .hv-theme-toggle:hover {
+            color: var(--hv-text);
+            border-color: var(--hv-text-body);
+            background: var(--hv-bg-soft);
+        }
+        .hv-theme-toggle:active { transform: scale(0.92); }
+
+        /* Auth pages have no navbar, so the toggle floats fixed in the corner */
+        .hv-theme-toggle-fixed {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 100;
+        }
+
+        .hv-role-badge {
+            font-size: 0.72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.25rem 0.7rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-border-subtle);
+        }
+        .hv-role-badge.patient,
+        .hv-role-badge.doctor,
+        .hv-role-badge.laboratory { background: var(--hv-bg-soft); color: var(--hv-text-body); }
+
+        /* ===== CARD ===== */
+        .hv-card {
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border-subtle);
+            border-radius: var(--hv-radius);
+            box-shadow: var(--hv-shadow-xs);
+            transition: border-color var(--hv-transition), box-shadow var(--hv-transition);
+            overflow: hidden;
+        }
+        .hv-card .card-body { padding: 1.5rem; }
+
+        /* ===== STAT CARD ===== */
+        .hv-stat { text-align: center; padding: 1.5rem 1rem; }
+
+        .hv-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 0.85rem;
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-body);
+        }
+        .hv-stat-icon.teal,
+        .hv-stat-icon.blue,
+        .hv-stat-icon.pink,
+        .hv-stat-icon.amber { background: var(--hv-bg-soft); color: var(--hv-text-body); }
+
+        .hv-stat h3 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+            color: var(--hv-text);
+            letter-spacing: -0.5px;
+        }
+        .hv-stat p {
+            color: var(--hv-text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        /* ===== AUTH PAGES ===== */
+        .hv-auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background: var(--hv-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hv-auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border-subtle);
+            border-radius: var(--hv-radius);
+            box-shadow: var(--hv-shadow-md);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Decorative line-art illustration anchored to the bottom of the
+           auth wrapper. Uses currentColor so each page can theme it via a
+           CSS variable (defaults to the brand primary). */
+        .hv-auth-illustration {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: auto;
+            color: var(--hv-primary);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            opacity: 0.85;
+        }
+
+        .hv-auth-header {
+            padding: 2rem 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--hv-border-subtle);
+        }
+        .hv-auth-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--hv-text);
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.3px;
+        }
+        .hv-auth-header p {
+            color: var(--hv-text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .hv-auth-body { padding: 1.75rem 2rem 2rem; }
+
+        /* ===== FORM CONTROLS ===== */
+        .hv-form-group { margin-bottom: 1rem; }
+
+        .hv-form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--hv-text-body);
+            margin-bottom: 0.4rem;
+        }
+
+        .hv-input {
+            width: 100%;
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border);
+            border-radius: var(--hv-radius-sm);
+            color: var(--hv-text);
+            padding: 0.65rem 0.9rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color var(--hv-transition), box-shadow var(--hv-transition);
+        }
+        .hv-input:focus {
+            outline: none;
+            border-color: var(--hv-primary);
+            box-shadow: 0 0 0 3px rgba(var(--hv-primary-rgb), 0.18);
+        }
+        .hv-input::placeholder { color: var(--hv-text-muted); }
+        select.hv-input { cursor: pointer; }
+        select.hv-input option { background: var(--hv-surface); color: var(--hv-text); }
+
+        /* ===== BUTTONS ===== */
+        .hv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.6rem 1.1rem;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background var(--hv-transition), border-color var(--hv-transition), color var(--hv-transition);
+            text-decoration: none;
+            line-height: 1.2;
+        }
+
+        .hv-btn-primary {
+            background: var(--hv-primary);
+            color: #fff;
+            width: 100%;
+        }
+        .hv-btn-primary:hover { background: var(--hv-primary-strong); color: #fff; }
+
+        .hv-btn-outline {
+            background: transparent;
+            color: var(--hv-text-body);
+            border-color: var(--hv-border);
+        }
+        .hv-btn-outline:hover {
+            background: var(--hv-bg-soft);
+            color: var(--hv-text);
+            border-color: var(--hv-text-body);
+        }
+
+        /* ===== TABLE ===== */
+        .hv-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+        .hv-table thead th {
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--hv-border-subtle);
+            text-align: left;
+        }
+        .hv-table tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--hv-border-subtle);
+            font-size: 0.875rem;
+            vertical-align: middle;
+            color: var(--hv-text);
+        }
+        .hv-table tbody tr { transition: background var(--hv-transition); }
+        .hv-table tbody tr:hover { background: var(--hv-bg-soft); }
+        .hv-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ===== SECTION HEADERS ===== */
+        .hv-section-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--hv-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .hv-section-title i { color: var(--hv-text-muted); font-size: 0.95rem; }
+
+        /* ===== WELCOME BANNER ===== */
+        .hv-welcome {
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border-subtle);
+            border-radius: var(--hv-radius);
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+        }
+        .hv-welcome h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--hv-text);
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.4px;
+        }
+        .hv-welcome p {
+            color: var(--hv-text-body);
+            font-size: 0.95rem;
+            margin: 0;
+            max-width: 540px;
+            line-height: 1.5;
+        }
+
+        /* ===== PROFILE INFO ===== */
+        .hv-info-row {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--hv-border-subtle);
+        }
+        .hv-info-row:last-child { border-bottom: none; }
+        .hv-info-label {
+            flex: 0 0 140px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--hv-text-muted);
+        }
+        .hv-info-value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--hv-text);
+        }
+        .hv-info-value.empty { color: var(--hv-text-muted); font-style: italic; }
+
+        /* ===== PATIENT AVATAR ===== */
+        .hv-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #fff;
+            background: var(--hv-text-body);
+            flex-shrink: 0;
+        }
+
+        /* ===== ALERTS — full palette via tokens ===== */
+        .alert {
+            border-radius: var(--hv-radius-sm);
+            border: 1px solid transparent;
+            font-size: 0.875rem;
+            font-weight: 500;
+            background: var(--hv-surface);
+            color: var(--hv-text);
+        }
+        .alert-success { background: var(--hv-success-bg); border-color: var(--hv-success-border); color: var(--hv-success-text); }
+        .alert-danger,
+        .alert-error { background: var(--hv-danger-bg); border-color: var(--hv-danger-border); color: var(--hv-danger-text); }
+        .alert-warning { background: var(--hv-warning-bg); border-color: var(--hv-warning-border); color: var(--hv-warning-text); }
+        .alert-info { background: var(--hv-info-bg); border-color: var(--hv-info-border); color: var(--hv-info-text); }
+
+        /* ===== FOOTER ===== */
+        .hv-footer {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--hv-text-muted);
+            font-size: 0.78rem;
+            border-top: 1px solid var(--hv-border-subtle);
+            margin-top: 4rem;
+        }
+
+        /* ===== PAGE WRAPPER =====
+           No z-index here on purpose — see comment in shared_view.html for the
+           rationale. A stacking context would trap Bootstrap modals below the
+           .modal-backdrop (appended to <body> at z-index 1050), causing form
+           fields to render visible while clicks go to the backdrop. */
+        .hv-page { position: relative; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hv-welcome { padding: 1.5rem; }
+            .hv-welcome h2 { font-size: 1.25rem; }
+            .hv-auth-card { max-width: 100%; }
+            .hv-info-row { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+            .hv-info-label { flex: none; }
+            .hv-vault-toolbar { flex-direction: column; }
+        }
+
+        /* ===== HEALTH VAULT ===== */
+        .hv-category-badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-body);
+            border: 1px solid var(--hv-border-subtle);
+        }
+        .hv-cat-prescription,
+        .hv-cat-blood-test,
+        .hv-cat-x-ray,
+        .hv-cat-mri,
+        .hv-cat-vaccination,
+        .hv-cat-discharge-summary,
+        .hv-cat-other { background: var(--hv-bg-soft); color: var(--hv-text-body); }
+
+        .hv-file-badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            background: var(--hv-bg-soft);
+            color: var(--hv-text-muted);
+            border: 1px solid var(--hv-border-subtle);
+        }
+        .hv-file-badge.pdf,
+        .hv-file-badge.jpg,
+        .hv-file-badge.jpeg,
+        .hv-file-badge.png { background: var(--hv-bg-soft); color: var(--hv-text-muted); }
+
+        .hv-record-card {
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border-subtle);
+            border-radius: var(--hv-radius);
+            padding: 1.25rem;
+            transition: border-color var(--hv-transition), box-shadow var(--hv-transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .hv-record-card:hover {
+            border-color: var(--hv-border);
+            box-shadow: var(--hv-shadow-sm);
+        }
+        .hv-record-card .record-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            line-height: 1.3;
+            color: var(--hv-text);
+        }
+        .hv-record-card .record-desc {
+            font-size: 0.825rem;
+            color: var(--hv-text-muted);
+            flex-grow: 1;
+            margin-bottom: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .hv-record-card .record-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: auto;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--hv-border-subtle);
+            font-size: 0.75rem;
+            color: var(--hv-text-muted);
+        }
+
+        .hv-vault-toolbar {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .hv-vault-toolbar .hv-input { max-width: 280px; }
+        .hv-vault-toolbar select.hv-input { max-width: 200px; }
+
+        .hv-dropzone {
+            border: 1.5px dashed var(--hv-border);
+            border-radius: var(--hv-radius);
+            padding: 2.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color var(--hv-transition), background var(--hv-transition);
+            background: var(--hv-surface);
+        }
+        .hv-dropzone:hover, .hv-dropzone.dragover {
+            border-color: var(--hv-primary);
+            background: var(--hv-primary-soft);
+        }
+        .hv-dropzone i {
+            font-size: 2rem;
+            color: var(--hv-text-muted);
+            display: block;
+            margin-bottom: 0.6rem;
+        }
+        .hv-dropzone p {
+            color: var(--hv-text-body);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .hv-dropzone .file-name {
+            margin-top: 0.6rem;
+            font-weight: 500;
+            color: var(--hv-primary);
+            font-size: 0.85rem;
+        }
+
+        .hv-btn-danger {
+            background: transparent;
+            color: var(--hv-danger-text);
+            border-color: var(--hv-danger-border);
+        }
+        .hv-btn-danger:hover {
+            background: var(--hv-danger-bg);
+            color: var(--hv-danger-text);
+            border-color: var(--hv-accent-red);
+        }
+
+        .hv-btn-sm {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.78rem;
+        }
+
+        /* ===== Modal — theme-aware ===== */
+        .modal-content {
+            background: var(--hv-surface);
+            border: 1px solid var(--hv-border-subtle);
+            border-radius: var(--hv-radius);
+            box-shadow: var(--hv-shadow-lg);
+            color: var(--hv-text);
+        }
+        .modal-header { border-bottom-color: var(--hv-border-subtle); }
+        .modal-footer { border-top-color: var(--hv-border-subtle); }
+        .modal-title {
+            font-weight: 600;
+            color: var(--hv-text);
+            font-size: 1.05rem;
+            letter-spacing: -0.2px;
+        }
+        /* Bootstrap default btn-close is a dark SVG. Override it for both
+           themes using mask-image so it inherits currentColor. */
+        .btn-close {
+            background: transparent;
+            color: var(--hv-text-body);
+            opacity: 0.7;
+            transition: opacity var(--hv-transition);
+            filter: none;
+        }
+        .btn-close:hover { opacity: 1; }
+
+        /* Make Bootstrap modal label text legible on dark mode */
+        .modal-body label { color: var(--hv-text); }
+        .modal-body .form-text { color: var(--hv-text-muted); }
+
+        .hv-preview-container {
+            background: var(--hv-bg-soft);
+            border-radius: var(--hv-radius-sm);
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid var(--hv-border-subtle);
+        }
+        .hv-preview-container img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: var(--hv-radius-sm);
+        }
+        .hv-preview-container iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: var(--hv-radius-sm);
+        }
+
+        /* Phase 5a — visible keyboard focus ring everywhere. Applies only when
+           the user is navigating via keyboard (focus-visible), so mouse users
+           don't see an outline on every click. */
+        :focus-visible {
+            outline: 2px solid var(--hv-primary);
+            outline-offset: 2px;
+        }
+        .hv-btn:focus-visible,
+        .btn-logout:focus-visible,
+        .hv-theme-toggle:focus-visible,
+        .hv-input:focus-visible,
+        .nav-tab:focus-visible {
+            outline: 2px solid var(--hv-primary);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+        }
+
+        /* Phase 5a — invalid-feedback for inline form errors. Bootstrap uses
+           this class; we just make sure it renders the same in both themes. */
+        .invalid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: 0.35rem;
+            font-size: 0.825rem;
+            color: var(--hv-danger, #f87171);
+        }
+        .hv-input.is-invalid {
+            border-color: var(--hv-danger, #f87171);
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+        }
+    

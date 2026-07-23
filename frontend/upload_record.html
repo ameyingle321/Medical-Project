@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Upload Health Record{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Back to Vault Link -->
+            <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline mb-4" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+                <i class="bi bi-arrow-left"></i> Back to Vault
+            </a>
+
+            <!-- Form Card -->
+            <div class="hv-card">
+                <div class="card-body">
+                    <h4 class="hv-section-title mb-4">
+                        <i class="bi bi-cloud-arrow-up-fill"></i> Upload Health Record
+                    </h4>
+
+                    <form action="{{ url_for('upload_record') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <!-- Record Title -->
+                        <div class="hv-form-group">
+                            <label for="title">Document Title</label>
+                            <input type="text" id="title" name="title" class="hv-input" placeholder="e.g., Annual Lab Report, Blood Test" required>
+                        </div>
+
+                        <!-- Record Category -->
+                        <div class="hv-form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category" class="hv-input" required>
+                                <option value="" disabled selected>-- Select a Category --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="hv-form-group">
+                            <label for="description">Description (Optional)</label>
+                            <textarea id="description" name="description" class="hv-input" rows="3" placeholder="Provide notes, doctor remarks, or details about the report..."></textarea>
+                        </div>
+
+                        <!-- File Upload Zone -->
+                        <div class="hv-form-group">
+                            <label>Upload Document (PDF, JPG, PNG)</label>
+                            <div class="hv-dropzone" id="dropzone">
+                                <i class="bi bi-cloud-arrow-up-fill" id="dropzone-icon"></i>
+                                <p id="dropzone-text">Drag &amp; drop your file here, or <span class="text-info font-weight-bold">browse</span></p>
+                                <span class="text-muted small">Max file size: 16 MB</span>
+                                <input type="file" id="file" name="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg" required>
+                                <div id="file-name" class="file-name" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-2">
+                            <a href="{{ url_for('health_vault') }}" class="hv-btn hv-btn-outline" style="width: 48%;">
+                                Cancel
+                            </a>
+                            <button type="submit" class="hv-btn hv-btn-primary" style="width: 48%;">
+                                <i class="bi bi-check-circle"></i> Upload Document
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Drag and Drop Interaction Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file');
+        const fileNameDiv = document.getElementById('file-name');
+        const dropzoneIcon = document.getElementById('dropzone-icon');
+        const dropzoneText = document.getElementById('dropzone-text');
+
+        // Click to select
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Update file name display
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelection(e.target.files[0]);
+        });
+
+        // Drag events
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            }, false);
+        });
+
+        // Drop file
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files.length) {
+                fileInput.files = files;
+                handleFileSelection(files[0]);
+            }
+        });
+
+        function handleFileSelection(file) {
+            if (!file) return;
+            
+            // Check extension
+            const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedExtensions.includes(fileExtension)) {
+                alert('Invalid file format. Please upload a PDF, PNG, or JPG file.');
+                fileInput.value = '';
+                fileNameDiv.style.display = 'none';
+                dropzoneIcon.className = "bi bi-cloud-arrow-up-fill text-danger";
+                dropzoneText.innerHTML = '<span class="text-danger font-weight-bold">Invalid file format.</span>';
+                return;
+            }
+
+            // Check size (16MB limit)
+            const maxSize = 16 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert('File size exceeds the 16MB limit.');
+                fileInput.value = '';
+                fileNameDiv.style.display = 'none';
+                dropzoneIcon.className = "bi bi-exclamation-triangle-fill text-danger";
+                dropzoneText.innerHTML = '<span class="text-danger font-weight-bold">File is too large.</span>';
+                return;
+            }
+
+            // Display selected file info
+            let iconClass = 'bi-file-earmark-pdf-fill text-danger';
+            if (['png', 'jpg', 'jpeg'].includes(fileExtension)) {
+                iconClass = 'bi-file-earmark-image-fill text-info';
+            }
+            
+            dropzoneIcon.className = `bi ${iconClass} pulse`;
+            dropzoneText.innerHTML = `File selected successfully!`;
+            
+            // Show readable name and size
+            const sizeInMb = (file.size / (1024 * 1024)).toFixed(2);
+            fileNameDiv.innerHTML = `<i class="bi bi-check2-circle me-1"></i> ${file.name} (${sizeInMb} MB)`;
+            fileNameDiv.style.display = 'block';
+        }
+    });
+</script>
+{% endblock %}
